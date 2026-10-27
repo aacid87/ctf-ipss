@@ -1,0 +1,20 @@
+# Credenciales y configuración local: nunca al repositorio
+privado/config.php
+.env
+
+# Archivos subidos por participantes (datos personales)
+privado/uploads/
+
+# Registros generados por la aplicación
+privado/logs/
+*.log
+
+# Respaldos de base de datos (pueden contener datos reales)
+respaldos/
+*.sql.gz
+
+# Archivos del editor y del sistema
+.vscode/
+*.swp
+Thumbs.db
+desktop.ini
