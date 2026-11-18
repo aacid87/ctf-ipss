@@ -12,3 +12,4 @@ Debe mantenerse privado.
 ## Equipo
 
 - Ariel Araya Cid (Integrante A)
+- Daniel Sepulveda Soler (Integrante B)
