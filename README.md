@@ -13,3 +13,4 @@ Debe mantenerse privado.
 
 - Ariel Araya Cid (Integrante A)
 - Daniel Sepulveda Soler (Integrante B)
+- Katerin Torres Caico (Integrante C)
