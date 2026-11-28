@@ -47,3 +47,88 @@ CREATE TABLE eventos (
   CONSTRAINT fk_evento_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='Auditoría: quién hizo qué, cuándo y desde qué IP';
+
+CREATE TABLE desafios (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  codigo CHAR(4) NOT NULL UNIQUE,
+  nombre VARCHAR(120) NOT NULL,
+  categoria ENUM('web','vulnerabilidades','criptografia','forense') NOT NULL,
+  dificultad TINYINT UNSIGNED NOT NULL,
+  puntaje_bandera SMALLINT UNSIGNED NOT NULL,
+  puntaje_analisis SMALLINT UNSIGNED NOT NULL,
+  enunciado TEXT NOT NULL,
+  pregunta VARCHAR(255) NOT NULL,
+  publicado TINYINT(1) NOT NULL DEFAULT 0,
+  creado_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='Los ocho desafíos (D-01 a D-08) y su estado de publicación';
+
+CREATE TABLE challenge_flags (
+  desafio_id INT UNSIGNED PRIMARY KEY,
+  flag_hmac CHAR(64) NOT NULL,
+  actualizado_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_flag_desafio FOREIGN KEY (desafio_id) REFERENCES desafios(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='HMAC-SHA256 de cada bandera con la clave de config.php; nunca la bandera en texto plano';
+
+CREATE TABLE pistas (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  desafio_id INT UNSIGNED NOT NULL,
+  orden TINYINT UNSIGNED NOT NULL,
+  texto TEXT NOT NULL,
+  costo SMALLINT UNSIGNED NOT NULL,
+  UNIQUE KEY uq_pista_orden (desafio_id, orden),
+  CONSTRAINT fk_pista_desafio FOREIGN KEY (desafio_id) REFERENCES desafios(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='Las dos pistas de cada desafío y su costo en puntos';
+
+CREATE TABLE pistas_usadas (
+  usuario_id INT UNSIGNED NOT NULL,
+  pista_id INT UNSIGNED NOT NULL,
+  abierta_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (usuario_id, pista_id),
+  CONSTRAINT fk_usada_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE,
+  CONSTRAINT fk_usada_pista FOREIGN KEY (pista_id) REFERENCES pistas(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='Qué pista abrió cada participante y cuándo, para descontar puntaje';
+
+CREATE TABLE envios (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  usuario_id INT UNSIGNED NOT NULL,
+  desafio_id INT UNSIGNED NOT NULL,
+  respuesta_hmac CHAR(64) NOT NULL,
+  correcta TINYINT(1) NOT NULL,
+  ip VARCHAR(45) NOT NULL,
+  enviado_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_envios_limite (usuario_id, desafio_id, enviado_en),
+  CONSTRAINT fk_envio_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE,
+  CONSTRAINT fk_envio_desafio FOREIGN KEY (desafio_id) REFERENCES desafios(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='Cada intento de bandera; se guarda el HMAC de la respuesta, nunca el texto';
+
+CREATE TABLE analisis (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  usuario_id INT UNSIGNED NOT NULL,
+  desafio_id INT UNSIGNED NOT NULL,
+  texto TEXT NOT NULL,
+  enviado_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_analisis (usuario_id, desafio_id),
+  CONSTRAINT fk_analisis_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE,
+  CONSTRAINT fk_analisis_desafio FOREIGN KEY (desafio_id) REFERENCES desafios(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='El análisis de media página de cada participante por desafío';
+
+CREATE TABLE evaluaciones (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  analisis_id INT UNSIGNED NOT NULL UNIQUE,
+  docente_id INT UNSIGNED NULL,
+  causa TINYINT UNSIGNED NOT NULL,
+  correccion TINYINT UNSIGNED NOT NULL,
+  evidencia TINYINT UNSIGNED NOT NULL,
+  claridad TINYINT UNSIGNED NOT NULL,
+  comentario TEXT NULL,
+  evaluado_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_eval_analisis FOREIGN KEY (analisis_id) REFERENCES analisis(id) ON DELETE CASCADE,
+  CONSTRAINT fk_eval_docente FOREIGN KEY (docente_id) REFERENCES usuarios(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='Puntaje del docente en los cuatro criterios de la rúbrica';
