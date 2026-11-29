@@ -189,7 +189,17 @@ Se ejecutan en cada entorno de desarrollo (Kali y XAMPP). Los comandos funcionan
 | Estado | Pendiente |
 | Evidencia | |
 
-PS-04 (mínimo privilegio del usuario de base de datos) se agrega cuando la base de datos esté incorporada al repositorio.
+### PS-04 Mínimo privilegio del usuario de base de datos
+
+| Campo | Contenido |
+| --- | --- |
+| Objetivo | Comprobar que la cuenta ctf_web solo puede operar sobre registros, no sobre la estructura |
+| Requisito previo | Base de datos instalada; usuario ctf_web creado |
+| Pasos | Conectarse como ctf_web y ejecutar: 1. INSERT INTO configuracion (clave, valor) VALUES ('prueba', '1'); 2. DELETE FROM configuracion WHERE clave = 'prueba'; 3. DROP TABLE eventos; 4. CREATE TABLE intruso (id INT); |
+| Resultado esperado | Las dos primeras consultas se ejecutan; las dos últimas responden ERROR 1142 (command denied) |
+| Resultado obtenido | INSERT y DELETE ejecutados; DROP y CREATE denegados con ERROR 1142 |
+| Estado | Aprobada |
+| Evidencia | Captura de la sesión como ctf_web |
 
 ## 6. Validación de banderas
 
