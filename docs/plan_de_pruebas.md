@@ -195,11 +195,11 @@ Se ejecutan en cada entorno de desarrollo (Kali y XAMPP). Los comandos funcionan
 | --- | --- |
 | Objetivo | Comprobar que la cuenta ctf_web solo puede operar sobre registros, no sobre la estructura |
 | Requisito previo | Base de datos instalada; usuario ctf_web creado |
-| Pasos | Conectarse como ctf_web y ejecutar: 1. INSERT INTO configuracion (clave, valor) VALUES ('prueba', '1'); 2. DELETE FROM configuracion WHERE clave = 'prueba'; 3. DROP TABLE eventos; 4. CREATE TABLE intruso (id INT); |
-| Resultado esperado | Las dos primeras consultas se ejecutan; las dos últimas responden ERROR 1142 (command denied) |
-| Resultado obtenido | INSERT y DELETE ejecutados; DROP y CREATE denegados con ERROR 1142 |
+| Pasos | Conectarse como ctf_web y ejecutar: 1. INSERT INTO configuracion (clave, valor) VALUES ('prueba_ps04', 'temporal'); 2. DELETE FROM configuracion WHERE clave = 'prueba_ps04'; 3. CREATE TABLE prueba_ps04 (id INT); 4. DROP TABLE prueba_ps04; |
+| Resultado esperado | Las dos primeras consultas responden Query OK; las dos últimas responden ERROR 1142 (command denied) |
+| Resultado obtenido | Ejecutada el 29/11/2026 en los tres entornos: Ariel (Kali), Katerin (XAMPP) y Daniel (XAMPP). En los tres, INSERT y DELETE se ejecutaron y CREATE y DROP fueron denegados con ERROR 1142 |
 | Estado | Aprobada |
-| Evidencia | Captura de la sesión como ctf_web |
+| Evidencia | Una captura de la sesión como ctf_web por integrante, guardada en la carpeta de evidencias del equipo |
 
 ## 6. Validación de banderas
 
