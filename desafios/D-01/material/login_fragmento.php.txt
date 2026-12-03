@@ -1,0 +1,4 @@
+$usuario = $_POST['usuario'];
+$clave = md5($_POST['clave']);
+$sql = "SELECT id, rol FROM usuarios WHERE usuario = '$usuario' AND clave = '$clave'";
+$res = $db->query($sql);
