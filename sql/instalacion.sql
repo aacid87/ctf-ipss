@@ -7,8 +7,7 @@ SET NAMES utf8mb4;
 
 CREATE TABLE usuarios (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  nombre VARCHAR(120) NOT NULL,
-  correo VARCHAR(190) NOT NULL UNIQUE,
+  nickname VARCHAR(20) NOT NULL UNIQUE,
   clave_hash VARCHAR(255) NOT NULL,
   rol ENUM('participante','docente','administrador') NOT NULL DEFAULT 'participante',
   estado ENUM('pendiente','aprobado','bloqueado') NOT NULL DEFAULT 'pendiente',
