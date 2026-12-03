@@ -11,6 +11,10 @@ require_once __DIR__ . '/../privado/src/views/helpers.php';
 
 $rutas = [
     'inicio' => 'inicio.php',
+    'registro' => 'registro.php',
+    'login' => 'login.php',
+    'salir' => 'salir.php',
+    'solicitudes' => 'solicitudes.php',
 ];
 
 $p = $_GET['p'] ?? 'inicio';
