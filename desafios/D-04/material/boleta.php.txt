@@ -1,0 +1,39 @@
+<?php
+session_start();
+require_once 'conexion.php';
+
+if (!isset($_SESSION['cliente_id'])) {
+    http_response_code(401);
+    exit('Debe iniciar sesión.');
+}
+
+$cliente_id = $_SESSION['cliente_id'];
+
+if (!isset($_GET['doc'])) {
+    http_response_code(400);
+    exit('Documento no especificado.');
+}
+
+$folio = base64_decode($_GET['doc'], true);
+
+if ($folio === false) {
+    http_response_code(400);
+    exit('Identificador inválido.');
+}
+
+$sql = "SELECT folio, cliente_id, fecha, monto, codigo_verificacion
+        FROM boletas WHERE folio = ?";
+
+$stmt = $pdo->prepare($sql);
+$stmt->execute([$folio]);
+
+$boleta = $stmt->fetch(PDO::FETCH_ASSOC);
+
+if (!$boleta) {
+    http_response_code(404);
+    exit('Documento no encontrado.');
+}
+
+header('Content-Type: application/json; charset=utf-8');
+echo json_encode($boleta);
+?>
