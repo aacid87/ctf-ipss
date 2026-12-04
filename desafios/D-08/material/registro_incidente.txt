@@ -1,0 +1,28 @@
+ANDES SUR LOGÍSTICA SpA
+Departamento de Tecnologías de la Información
+
+REGISTRO PRELIMINAR DE INCIDENTE
+
+Identificador: INC-2026-016
+Fecha de detección: 16/10/2026
+Hora de detección: 08:47
+Clasificación interna: Exposición no autorizada de información
+Responsable del registro: Matías Rojas Fuentes
+
+Descripción:
+
+Durante una revisión de seguridad se detectó la publicación no autorizada de un documento interno correspondiente al área de operaciones logísticas de Andes Sur Logística SpA.
+
+El archivo fue recuperado y conservado para su análisis.
+
+Nombre del archivo recuperado: informe_operaciones.pdf
+
+La revisión visual del documento no permitió determinar el usuario ni el equipo informático asociado a su creación.
+
+Se solicita realizar un análisis de los metadatos del archivo y contrastar los resultados con el inventario de activos informáticos de la organización.
+
+Observaciones:
+
+La procedencia del documento aún no ha sido confirmada. La identificación de un usuario o equipo asociado al archivo no constituye, por sí sola, evidencia suficiente para atribuir responsabilidad por su publicación.
+
+Estado: En investigación.
