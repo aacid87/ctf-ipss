@@ -1,0 +1,89 @@
+<?php
+declare(strict_types=1);
+
+require __DIR__ . '/../security/banderas.php';
+
+$usuario = requiere_rol(['participante', 'docente', 'administrador']);
+
+$codigo = (string) ($_GET['codigo'] ?? $_POST['codigo'] ?? '');
+
+$st = db()->prepare('SELECT * FROM desafios WHERE codigo = ? AND publicado = 1');
+$st->execute([$codigo]);
+$desafio = $st->fetch();
+
+if (!$desafio) {
+    http_response_code(404);
+    exit('Desafío no encontrado.');
+}
+
+$mensaje = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_verificar();
+
+    if ($usuario['rol'] !== 'participante') {
+        http_response_code(403);
+        exit('Acceso denegado.');
+    }
+
+    $pdo = db();
+    $cfg = config();
+    $limite = (int) obtener_configuracion($pdo, 'limite_envios', 5);
+    $ventana = (int) obtener_configuracion($pdo, 'ventana_envios_min', 10);
+
+    if (limite_alcanzado($pdo, (int) $usuario['id'], (int) $desafio['id'], $limite, $ventana)) {
+        $mensaje = 'Superaste el límite de intentos. Espera unos minutos.';
+    } else {
+        $respuesta = (string) ($_POST['bandera'] ?? '');
+
+        $st2 = $pdo->prepare('SELECT flag_hmac FROM challenge_flags WHERE desafio_id = ?');
+        $st2->execute([$desafio['id']]);
+        $hmac_guardado = $st2->fetchColumn();
+
+        $correcta = $hmac_guardado !== false
+            && bandera_es_correcta($respuesta, $hmac_guardado, $cfg['hmac_secreto']);
+
+        $respuesta_hmac = calcular_hmac_bandera($respuesta, $cfg['hmac_secreto']);
+
+        $st3 = $pdo->prepare(
+            'INSERT INTO envios (usuario_id, desafio_id, respuesta_hmac, correcta, ip, enviado_en)
+             VALUES (?, ?, ?, ?, ?, NOW())'
+        );
+        $st3->execute([
+            $usuario['id'],
+            $desafio['id'],
+            $respuesta_hmac,
+            $correcta ? 1 : 0,
+            $_SERVER['REMOTE_ADDR'] ?? 'cli',
+        ]);
+
+        registrar_evento($usuario['id'], $correcta ? 'bandera_correcta' : 'bandera_incorrecta', $desafio['codigo']);
+
+        $mensaje = $correcta ? '¡Correcto! Bandera validada.' : 'Bandera incorrecta.';
+    }
+}
+?>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title><?= e((string) $desafio['nombre']) ?> · Hacking Game IPSS</title>
+</head>
+<body>
+<h1><?= e((string) $desafio['nombre']) ?></h1>
+<p><?= nl2br(e((string) $desafio['enunciado'])) ?></p>
+<p><strong>Pregunta:</strong> <?= e((string) $desafio['pregunta']) ?></p>
+<?php if ($mensaje !== ''): ?>
+<p><?= e($mensaje) ?></p>
+<?php endif; ?>
+<?php if ($usuario['rol'] === 'participante'): ?>
+<form method="post" action="?p=desafio">
+<input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
+<input type="hidden" name="codigo" value="<?= e((string) $desafio['codigo']) ?>">
+<label>Bandera: <input type="text" name="bandera" required></label>
+<button type="submit">Enviar</button>
+</form>
+<?php endif; ?>
+<p><a href="?p=desafios">Volver a los desafíos</a></p>
+</body>
+</html>

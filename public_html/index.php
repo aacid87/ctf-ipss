@@ -15,6 +15,8 @@ $rutas = [
     'login' => 'login.php',
     'salir' => 'salir.php',
     'solicitudes' => 'solicitudes.php',
+    'desafios' => 'desafios.php',
+    'desafio' => 'desafio.php',
 ];
 
 $p = $_GET['p'] ?? 'inicio';
