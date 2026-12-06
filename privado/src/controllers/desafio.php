@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require __DIR__ . '/../security/banderas.php';
+require_once __DIR__ . '/../views/navegacion.php';
 
 $usuario = requiere_rol(['participante', 'docente', 'administrador']);
 
@@ -17,6 +18,7 @@ if (!$desafio) {
 }
 
 $mensaje = '';
+$tipo_mensaje = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_verificar();
@@ -33,6 +35,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (limite_alcanzado($pdo, (int) $usuario['id'], (int) $desafio['id'], $limite, $ventana)) {
         $mensaje = 'Superaste el límite de intentos. Espera unos minutos.';
+        $tipo_mensaje = 'aviso';
     } else {
         $respuesta = (string) ($_POST['bandera'] ?? '');
 
@@ -60,30 +63,56 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         registrar_evento($usuario['id'], $correcta ? 'bandera_correcta' : 'bandera_incorrecta', $desafio['codigo']);
 
         $mensaje = $correcta ? '¡Correcto! Bandera validada.' : 'Bandera incorrecta.';
+        $tipo_mensaje = $correcta ? 'exito' : 'error';
     }
 }
+
+$clase_categoria = [
+    'web' => 'etiqueta-web',
+    'vulnerabilidades' => 'etiqueta-vulnerabilidades',
+    'criptografia' => 'etiqueta-cripto',
+    'forense' => 'etiqueta-forense',
+];
+$clase_dificultad = [
+    1 => 'etiqueta-facil',
+    2 => 'etiqueta-dificil',
+];
 ?>
 <!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= e((string) $desafio['nombre']) ?> · Hacking Game IPSS</title>
+<link rel="stylesheet" href="assets/estilos.css">
 </head>
 <body>
-<h1><?= e((string) $desafio['nombre']) ?></h1>
-<p><?= nl2br(e((string) $desafio['enunciado'])) ?></p>
-<p><strong>Pregunta:</strong> <?= e((string) $desafio['pregunta']) ?></p>
-<?php if ($mensaje !== ''): ?>
-<p><?= e($mensaje) ?></p>
-<?php endif; ?>
-<?php if ($usuario['rol'] === 'participante'): ?>
-<form method="post" action="?p=desafio">
-<input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
-<input type="hidden" name="codigo" value="<?= e((string) $desafio['codigo']) ?>">
-<label>Bandera: <input type="text" name="bandera" required></label>
-<button type="submit">Enviar</button>
-</form>
-<?php endif; ?>
-<p><a href="?p=desafios">Volver a los desafíos</a></p>
+<?php render_navegacion($usuario); ?>
+<main class="contenedor">
+  <section class="panel">
+    <p class="mono mb-1">
+      <span class="etiqueta <?= e($clase_categoria[$desafio['categoria']] ?? '') ?>"><?= e((string) $desafio['categoria']) ?></span>
+      <span class="etiqueta <?= e($clase_dificultad[(int) $desafio['dificultad']] ?? '') ?>"><?= str_repeat('★', (int) $desafio['dificultad']) ?></span>
+    </p>
+    <h1><?= e((string) $desafio['codigo']) ?> · <?= e((string) $desafio['nombre']) ?></h1>
+    <p><?= nl2br(e((string) $desafio['enunciado'])) ?></p>
+    <p><strong>Pregunta:</strong> <?= e((string) $desafio['pregunta']) ?></p>
+    <?php if ($mensaje !== ''): ?>
+    <div class="alerta alerta-<?= e($tipo_mensaje) ?>"><?= e($mensaje) ?></div>
+    <?php endif; ?>
+    <?php if ($usuario['rol'] === 'participante'): ?>
+    <form class="formulario" method="post" action="?p=desafio">
+      <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
+      <input type="hidden" name="codigo" value="<?= e((string) $desafio['codigo']) ?>">
+      <div class="campo bandera">
+        <label for="bandera">Bandera</label>
+        <input type="text" id="bandera" name="bandera" class="mono" required>
+      </div>
+      <button type="submit" class="boton-ancho">Enviar</button>
+    </form>
+    <?php endif; ?>
+    <p class="mt-1"><a href="?p=desafios">Volver a los desafíos</a></p>
+  </section>
+</main>
 </body>
 </html>

@@ -1,0 +1,487 @@
+/* =========================================================
+   Hacking Game IPSS · Hoja de estilos principal
+   Tema: azul marino institucional + acento violeta
+   Sin frameworks ni fuentes externas (funciona sin Internet).
+   Uso: <link rel="stylesheet" href="/assets/estilos.css">
+   ========================================================= */
+
+/* ---------- 1. Variables (cambiar aquí los colores) ---------- */
+:root {
+  /* Fondos (azul del logo IPSS: #112A41) */
+  --fondo:            #0f2035;
+  --fondo-barra:      #112a41;
+  --fondo-tarjeta:    #16304b;
+  --fondo-tarjeta-2:  #1b3757;
+  --fondo-campo:      #0c1b2e;
+  --borde:            #24405f;
+  --borde-fuerte:     #345a82;
+
+  /* Textos */
+  --texto:            #dce3f0;
+  --texto-fuerte:     #ffffff;
+  --texto-suave:      #8fa6c4;
+  --texto-tenue:      #6f87a6;
+
+  /* Acento violeta */
+  --acento:           #8b7cf6;
+  --acento-hover:     #a094f8;
+  --acento-claro:     #b3a8ff;
+  --acento-fondo:     #2c2a66;
+
+  /* Estados */
+  --exito:            #34d399;
+  --exito-texto:      #7ee8bf;
+  --exito-fondo:      #133a3a;
+  --error:            #f87171;
+  --error-texto:      #fca5a5;
+  --error-fondo:      #3b1d2a;
+  --aviso:            #fbbf24;
+  --aviso-texto:      #fcd34d;
+  --aviso-fondo:      #3a2f17;
+
+  /* Tipografía */
+  --fuente:      system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --fuente-mono: ui-monospace, "Cascadia Code", "Fira Code", Consolas, "DejaVu Sans Mono", monospace;
+
+  /* Medidas */
+  --radio:        8px;
+  --radio-grande: 12px;
+  --ancho-max:    1120px;
+  --transicion:   150ms ease;
+}
+
+/* ---------- 2. Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: var(--fuente);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+main { flex: 1; }
+
+h1, h2, h3, h4 {
+  color: var(--texto-fuerte);
+  font-weight: 600;
+  line-height: 1.25;
+  margin: 0 0 .5em;
+}
+h1 { font-size: 1.75rem; }
+h2 { font-size: 1.35rem; }
+h3 { font-size: 1.1rem; }
+
+p { margin: 0 0 1em; }
+
+a { color: var(--acento-claro); text-decoration: none; }
+a:hover { color: var(--texto-fuerte); text-decoration: underline; }
+
+img { max-width: 100%; height: auto; }
+
+code, pre, kbd {
+  font-family: var(--fuente-mono);
+  font-size: .9em;
+}
+code {
+  background: var(--fondo-campo);
+  border: 1px solid var(--borde);
+  border-radius: 4px;
+  padding: .1em .4em;
+  color: var(--acento-claro);
+}
+pre {
+  background: var(--fondo-campo);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: 1rem;
+  overflow-x: auto;
+}
+pre code { background: none; border: 0; padding: 0; }
+
+hr { border: 0; border-top: 1px solid var(--borde); margin: 1.5rem 0; }
+
+::selection { background: var(--acento); color: #fff; }
+
+:focus-visible {
+  outline: 2px solid var(--acento-claro);
+  outline-offset: 2px;
+}
+
+/* ---------- 3. Contenedor ---------- */
+.contenedor {
+  width: 100%;
+  max-width: var(--ancho-max);
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+/* ---------- 4. Barra superior ---------- */
+.barra {
+  background: var(--fondo-barra);
+  border-bottom: 1px solid var(--borde);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.barra .contenedor {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 64px;
+}
+
+.marca {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  color: var(--texto-fuerte);
+}
+.marca:hover { text-decoration: none; color: var(--texto-fuerte); }
+.marca .logo { height: 40px; width: auto; }
+.marca-texto { display: flex; flex-direction: column; line-height: 1.2; }
+.marca-titulo { font-weight: 600; font-size: 1rem; }
+.marca-subtitulo { font-size: .75rem; color: var(--texto-suave); }
+
+.menu {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.menu a {
+  color: var(--texto-suave);
+  font-size: .9rem;
+  padding: .25rem 0;
+  border-bottom: 2px solid transparent;
+  transition: color var(--transicion), border-color var(--transicion);
+}
+.menu a:hover { color: var(--texto-fuerte); text-decoration: none; }
+.menu a.activo,
+.menu a[aria-current="page"] {
+  color: var(--texto-fuerte);
+  border-bottom-color: var(--acento);
+}
+.menu a.boton,
+.menu a.boton:hover {
+  color: #fff;
+  padding: .45rem .85rem;
+  border: 1px solid var(--acento);
+}
+
+/* ---------- 5. Encabezado de página ---------- */
+.encabezado {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 2rem 0 1.5rem;
+}
+.encabezado h1 { margin: 0; }
+
+.consola {
+  font-family: var(--fuente-mono);
+  font-size: .8rem;
+  color: var(--acento-claro);
+  margin: 0 0 .35rem;
+}
+.consola::before { content: "> "; }
+
+.puntaje { text-align: right; }
+.puntaje-etiqueta { font-size: .75rem; color: var(--texto-suave); }
+.puntaje-valor { font-size: 1.5rem; font-weight: 600; color: var(--texto-fuerte); }
+.puntaje-valor small { font-size: .8rem; font-weight: 400; color: var(--acento-claro); }
+
+/* ---------- 6. Grilla y tarjetas de desafíos ---------- */
+.grilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1rem;
+  padding-bottom: 2.5rem;
+}
+
+.tarjeta {
+  background: var(--fondo-tarjeta);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-grande);
+  padding: 1.1rem 1.25rem;
+  transition: border-color var(--transicion), transform var(--transicion);
+}
+a.tarjeta, .tarjeta-desafio { display: block; color: inherit; }
+a.tarjeta:hover, .tarjeta-desafio:hover {
+  border-color: var(--borde-fuerte);
+  transform: translateY(-2px);
+  text-decoration: none;
+}
+
+.tarjeta-titulo { color: var(--texto-fuerte); font-weight: 600; margin: .5rem 0 .15rem; }
+.tarjeta-texto { color: var(--texto-suave); font-size: .9rem; margin: 0; }
+.puntos { font-size: 1.4rem; font-weight: 600; color: var(--texto-fuerte); margin: .5rem 0 .1rem; }
+.tarjeta-pie {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 1rem;
+  font-size: .8rem;
+  color: var(--texto-tenue);
+}
+
+/* Desafío resuelto */
+.tarjeta.resuelto {
+  background: var(--exito-fondo);
+  border-color: var(--exito);
+}
+
+/* Desafío bloqueado */
+.tarjeta.bloqueado { opacity: .55; }
+.tarjeta.bloqueado:hover { transform: none; border-color: var(--borde); }
+
+/* Tarjeta destacada (detalle de un desafío) */
+.panel {
+  background: var(--fondo-tarjeta);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-grande);
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+/* ---------- 7. Etiquetas de categoría y dificultad ---------- */
+.etiqueta {
+  display: inline-block;
+  font-size: .72rem;
+  font-weight: 500;
+  padding: .15rem .65rem;
+  border-radius: 999px;
+  background: var(--acento-fondo);
+  color: #c4bbff;
+  white-space: nowrap;
+}
+.etiqueta-web              { background: #2c2a66; color: #c4bbff; }
+.etiqueta-cripto           { background: #4a2440; color: #ffa8cf; }
+.etiqueta-forense          { background: #174a40; color: #7ee8bf; }
+.etiqueta-reversing        { background: #4a3317; color: #fcd38b; }
+.etiqueta-osint            { background: #1d3d5c; color: #93c5fd; }
+.etiqueta-vulnerabilidades { background: #4a1f24; color: #fca5a5; }
+.etiqueta-redes            { background: #1f3b4d; color: #7dd3fc; }
+.etiqueta-misc             { background: #2d3748; color: #cbd5e1; }
+
+.etiqueta-facil   { background: #174a40; color: #7ee8bf; }
+.etiqueta-media   { background: #4a3317; color: #fcd38b; }
+.etiqueta-dificil { background: #4a1f24; color: #fca5a5; }
+
+/* ---------- 8. Botones ---------- */
+.boton,
+button,
+input[type="submit"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  font-family: inherit;
+  font-size: .85rem;
+  font-weight: 500;
+  line-height: 1;
+  padding: .6rem 1.1rem;
+  border-radius: var(--radio);
+  border: 1px solid var(--acento);
+  background: var(--acento);
+  color: #fff;
+  cursor: pointer;
+  transition: background var(--transicion), border-color var(--transicion);
+}
+.boton:hover,
+button:hover,
+input[type="submit"]:hover {
+  background: var(--acento-hover);
+  border-color: var(--acento-hover);
+  color: #fff;
+  text-decoration: none;
+}
+
+.boton-secundario {
+  background: transparent;
+  border-color: var(--borde-fuerte);
+  color: var(--texto);
+}
+.boton-secundario:hover { background: var(--fondo-tarjeta-2); border-color: var(--acento); }
+
+.boton-exito {
+  background: transparent;
+  border-color: var(--exito);
+  color: var(--exito-texto);
+}
+.boton-exito:hover { background: var(--exito-fondo); border-color: var(--exito); color: var(--exito-texto); }
+
+.boton-peligro { background: #b91c1c; border-color: #b91c1c; }
+.boton-peligro:hover { background: #dc2626; border-color: #dc2626; }
+
+.boton-chico { font-size: .75rem; padding: .4rem .75rem; }
+.boton-ancho { width: 100%; }
+
+.boton:disabled, button:disabled { opacity: .5; cursor: not-allowed; }
+
+/* ---------- 9. Formularios ---------- */
+.formulario { display: flex; flex-direction: column; gap: 1rem; }
+
+.campo { display: flex; flex-direction: column; gap: .35rem; }
+
+label { font-size: .85rem; color: var(--texto); font-weight: 500; }
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="search"],
+input[type="file"],
+select,
+textarea {
+  width: 100%;
+  font-family: inherit;
+  font-size: .95rem;
+  color: var(--texto-fuerte);
+  background: var(--fondo-campo);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: .65rem .8rem;
+  transition: border-color var(--transicion), box-shadow var(--transicion);
+}
+textarea { min-height: 120px; resize: vertical; }
+input::placeholder, textarea::placeholder { color: var(--texto-tenue); }
+
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--acento);
+  box-shadow: 0 0 0 3px rgba(139, 124, 246, .25);
+}
+
+.ayuda { font-size: .8rem; color: var(--texto-suave); }
+
+/* Campo para enviar la bandera */
+.bandera { display: flex; gap: .5rem; }
+.bandera input { font-family: var(--fuente-mono); flex: 1; }
+
+/* ---------- 10. Alertas ---------- */
+.alerta {
+  border: 1px solid var(--borde);
+  border-left-width: 4px;
+  border-radius: var(--radio);
+  padding: .8rem 1rem;
+  margin-bottom: 1rem;
+  font-size: .9rem;
+  background: var(--fondo-tarjeta);
+}
+.alerta-exito { background: var(--exito-fondo); border-color: var(--exito); color: var(--exito-texto); }
+.alerta-error { background: var(--error-fondo); border-color: var(--error); color: var(--error-texto); }
+.alerta-aviso { background: var(--aviso-fondo); border-color: var(--aviso); color: var(--aviso-texto); }
+.alerta-info  { background: var(--acento-fondo); border-color: var(--acento); color: #d4ceff; }
+
+/* ---------- 11. Tablas (ranking, reportes) ---------- */
+.tabla-contenedor {
+  overflow-x: auto;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-grande);
+  margin-bottom: 2rem;
+}
+.tabla { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.tabla th, .tabla td { padding: .75rem 1rem; text-align: left; }
+.tabla th {
+  background: var(--fondo-barra);
+  color: var(--texto-suave);
+  font-weight: 500;
+  font-size: .78rem;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+.tabla tbody tr { border-top: 1px solid var(--borde); }
+.tabla tbody tr:nth-child(even) { background: rgba(255, 255, 255, .02); }
+.tabla tbody tr:hover { background: var(--fondo-tarjeta); }
+.tabla .numero { text-align: right; font-variant-numeric: tabular-nums; }
+.tabla tbody tr.yo { background: var(--acento-fondo); }
+.tabla tbody tr.yo td { color: var(--texto-fuerte); font-weight: 600; }
+
+.posicion {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 50%;
+  font-weight: 600;
+  font-size: .8rem;
+  background: var(--fondo-tarjeta-2);
+  color: var(--texto);
+}
+.posicion-1 { background: #fbbf24; color: #3a2f17; }
+.posicion-2 { background: #cbd5e1; color: #1e293b; }
+.posicion-3 { background: #d97706; color: #fff; }
+
+/* ---------- 12. Login y registro ---------- */
+.pantalla-acceso {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2.5rem 1.25rem;
+}
+.caja-acceso { width: 100%; max-width: 400px; }
+.caja-acceso .logo-acceso {
+  display: block;
+  width: 220px;
+  margin: 0 auto 1.75rem;
+}
+.caja-acceso .panel { padding: 1.75rem; }
+.caja-acceso h1 { font-size: 1.35rem; text-align: center; }
+.caja-acceso .subtitulo { text-align: center; color: var(--texto-suave); font-size: .9rem; }
+.caja-acceso .enlaces { text-align: center; font-size: .85rem; margin-top: 1.25rem; color: var(--texto-suave); }
+
+/* ---------- 13. Pie de página ---------- */
+.pie {
+  border-top: 1px solid var(--borde);
+  padding: 1.25rem 0;
+  text-align: center;
+  font-size: .8rem;
+  color: var(--texto-tenue);
+}
+
+/* ---------- 14. Utilidades ---------- */
+.texto-suave   { color: var(--texto-suave); }
+.texto-acento  { color: var(--acento-claro); }
+.texto-exito   { color: var(--exito-texto); }
+.texto-error   { color: var(--error-texto); }
+.mono          { font-family: var(--fuente-mono); }
+.centrado      { text-align: center; }
+.mt-1 { margin-top: 1rem; }   .mb-1 { margin-bottom: 1rem; }
+.mt-2 { margin-top: 2rem; }   .mb-2 { margin-bottom: 2rem; }
+.fila { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; }
+.oculto-visual {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+/* ---------- 15. Celulares ---------- */
+@media (max-width: 720px) {
+  .barra .contenedor { flex-wrap: wrap; padding-top: .6rem; padding-bottom: .6rem; }
+  .marca-subtitulo { display: none; }
+  .menu { gap: 1rem; width: 100%; overflow-x: auto; }
+  .encabezado { padding-top: 1.25rem; }
+  .puntaje { text-align: left; }
+  h1 { font-size: 1.45rem; }
+  .bandera { flex-direction: column; }
+  .tabla th, .tabla td { padding: .6rem .7rem; }
+}
+
+/* Respeta a quien prefiere menos animación */
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}

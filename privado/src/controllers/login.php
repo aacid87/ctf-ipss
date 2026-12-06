@@ -24,25 +24,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Iniciar sesión · Hacking Game IPSS</title>
+<link rel="stylesheet" href="assets/estilos.css">
 </head>
 <body>
-<h1>Iniciar sesión</h1>
-<?php if ($mensaje !== ''): ?>
-<p><?= e($mensaje) ?></p>
-<?php endif; ?>
-<form method="post" action="?p=login">
-<p>
-<label for="nickname">Nickname</label><br>
-<input type="text" id="nickname" name="nickname" maxlength="20" autocomplete="username" required>
-</p>
-<p>
-<label for="clave">Clave</label><br>
-<input type="password" id="clave" name="clave" autocomplete="current-password" required>
-</p>
-<input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
-<button type="submit">Entrar</button>
-</form>
-<p><a href="?p=registro">Solicitar registro</a> · <a href="?p=inicio">Volver al inicio</a></p>
+<main class="pantalla-acceso">
+  <div class="caja-acceso">
+    <img class="logo-acceso" src="assets/img/logo_ipss.png" alt="Instituto Profesional San Sebastián">
+    <div class="panel">
+      <p class="consola centrado">hacking_game</p>
+      <h1 class="centrado">Iniciar sesión</h1>
+      <?php if ($mensaje !== ''): ?>
+      <div class="alerta alerta-error"><?= e($mensaje) ?></div>
+      <?php endif; ?>
+      <form class="formulario" method="post" action="?p=login">
+        <div class="campo">
+          <label for="nickname">Nickname</label>
+          <input type="text" id="nickname" name="nickname" maxlength="20" autocomplete="username" required>
+        </div>
+        <div class="campo">
+          <label for="clave">Clave</label>
+          <input type="password" id="clave" name="clave" autocomplete="current-password" required>
+        </div>
+        <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
+        <button type="submit" class="boton-ancho">Entrar</button>
+      </form>
+      <p class="enlaces"><a href="?p=registro">Solicitar registro</a> · <a href="?p=inicio">Volver al inicio</a></p>
+    </div>
+  </div>
+</main>
 </body>
 </html>
