@@ -42,25 +42,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Registro · Hacking Game IPSS</title>
+<link rel="stylesheet" href="assets/estilos.css">
 </head>
 <body>
-<h1>Registro</h1>
-<?php if ($mensaje !== ''): ?>
-<p><?= e($mensaje) ?></p>
-<?php endif; ?>
-<form method="post" action="?p=registro">
-<p>
-<label for="nickname">Nickname (no uses tu nombre real)</label><br>
-<input type="text" id="nickname" name="nickname" minlength="3" maxlength="20" autocomplete="off" required>
-</p>
-<p>
-<label for="clave">Clave (mínimo 12 caracteres)</label><br>
-<input type="password" id="clave" name="clave" minlength="12" autocomplete="new-password" required>
-</p>
-<input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
-<button type="submit">Solicitar registro</button>
-</form>
-<p><a href="?p=inicio">Volver al inicio</a></p>
+<main class="pantalla-acceso">
+  <div class="caja-acceso">
+    <img class="logo-acceso" src="assets/img/logo_ipss.png" alt="Instituto Profesional San Sebastián">
+    <div class="panel">
+      <p class="consola centrado">hacking_game</p>
+      <h1 class="centrado">Registro</h1>
+      <?php if ($mensaje !== ''): ?>
+      <div class="alerta alerta-info"><?= e($mensaje) ?></div>
+      <?php endif; ?>
+      <form class="formulario" method="post" action="?p=registro">
+        <div class="campo">
+          <label for="nickname">Nickname (no uses tu nombre real)</label>
+          <input type="text" id="nickname" name="nickname" minlength="3" maxlength="20" autocomplete="off" required>
+        </div>
+        <div class="campo">
+          <label for="clave">Clave (mínimo 12 caracteres)</label>
+          <input type="password" id="clave" name="clave" minlength="12" autocomplete="new-password" required>
+        </div>
+        <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
+        <button type="submit" class="boton-ancho">Solicitar registro</button>
+      </form>
+      <p class="enlaces"><a href="?p=inicio">Volver al inicio</a></p>
+    </div>
+  </div>
+</main>
 </body>
 </html>

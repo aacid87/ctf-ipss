@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/../views/navegacion.php';
+
 $admin = requiere_rol(['administrador']);
 
 $mensaje = '';
@@ -43,34 +45,45 @@ $pendientes = db()->query("SELECT s.id, u.nickname, s.creado_en FROM solicitudes
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Solicitudes de registro · Hacking Game IPSS</title>
+<link rel="stylesheet" href="assets/estilos.css">
 </head>
 <body>
-<h1>Solicitudes de registro</h1>
-<?php if ($mensaje !== ''): ?>
-<p><?= e($mensaje) ?></p>
-<?php endif; ?>
-<?php if (count($pendientes) === 0): ?>
-<p>No hay solicitudes pendientes.</p>
-<?php else: ?>
-<table border="1" cellpadding="4">
-<tr><th>Nickname</th><th>Fecha</th><th>Acción</th></tr>
-<?php foreach ($pendientes as $f): ?>
-<tr>
-<td><?= e((string) $f['nickname']) ?></td>
-<td><?= e((string) $f['creado_en']) ?></td>
-<td>
-<form method="post" action="?p=solicitudes">
-<input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
-<input type="hidden" name="id" value="<?= (int) $f['id'] ?>">
-<button type="submit" name="accion" value="aprobar">Aprobar</button>
-<button type="submit" name="accion" value="rechazar">Rechazar</button>
-</form>
-</td>
-</tr>
-<?php endforeach; ?>
-</table>
-<?php endif; ?>
-<p><a href="?p=inicio">Volver al inicio</a></p>
+<?php render_navegacion($admin); ?>
+<main class="contenedor">
+  <section class="encabezado">
+    <div>
+      <p class="consola">hacking_game</p>
+      <h1>Solicitudes de registro</h1>
+    </div>
+  </section>
+  <?php if ($mensaje !== ''): ?>
+  <div class="alerta alerta-info"><?= e($mensaje) ?></div>
+  <?php endif; ?>
+  <?php if (count($pendientes) === 0): ?>
+  <p class="texto-suave">No hay solicitudes pendientes.</p>
+  <?php else: ?>
+  <div class="tabla-contenedor">
+    <table class="tabla">
+      <tr><th>Nickname</th><th>Fecha</th><th>Acción</th></tr>
+      <?php foreach ($pendientes as $f): ?>
+      <tr>
+        <td><?= e((string) $f['nickname']) ?></td>
+        <td><?= e((string) $f['creado_en']) ?></td>
+        <td>
+          <form method="post" action="?p=solicitudes" class="fila">
+            <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
+            <input type="hidden" name="id" value="<?= (int) $f['id'] ?>">
+            <button type="submit" name="accion" value="aprobar" class="boton-exito boton-chico">Aprobar</button>
+            <button type="submit" name="accion" value="rechazar" class="boton-peligro boton-chico">Rechazar</button>
+          </form>
+        </td>
+      </tr>
+      <?php endforeach; ?>
+    </table>
+  </div>
+  <?php endif; ?>
+</main>
 </body>
 </html>
