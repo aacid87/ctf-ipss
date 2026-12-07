@@ -17,6 +17,17 @@ if (!$desafio) {
     exit('Desafío no encontrado.');
 }
 
+$archivos_material = [];
+$directorio_material = realpath(__DIR__ . '/../../../desafios/' . $desafio['codigo'] . '/material');
+if ($directorio_material !== false) {
+    foreach (scandir($directorio_material) as $nombre_archivo) {
+        if ($nombre_archivo !== '.' && $nombre_archivo !== '..' && is_file($directorio_material . '/' . $nombre_archivo)) {
+            $archivos_material[] = $nombre_archivo;
+        }
+    }
+    sort($archivos_material);
+}
+
 $mensaje = '';
 $tipo_mensaje = '';
 
@@ -97,6 +108,16 @@ $clase_dificultad = [
     <h1><?= e((string) $desafio['codigo']) ?> · <?= e((string) $desafio['nombre']) ?></h1>
     <p><?= nl2br(e((string) $desafio['enunciado'])) ?></p>
     <p><strong>Pregunta:</strong> <?= e((string) $desafio['pregunta']) ?></p>
+    <?php if (count($archivos_material) > 0): ?>
+    <div class="campo">
+      <label>Material para descargar</label>
+      <p class="fila">
+        <?php foreach ($archivos_material as $nombre_archivo): ?>
+        <a class="boton-secundario boton-chico" href="?p=material&amp;codigo=<?= e((string) $desafio['codigo']) ?>&amp;archivo=<?= e($nombre_archivo) ?>"><?= e($nombre_archivo) ?></a>
+        <?php endforeach; ?>
+      </p>
+    </div>
+    <?php endif; ?>
     <?php if ($mensaje !== ''): ?>
     <div class="alerta alerta-<?= e($tipo_mensaje) ?>"><?= e($mensaje) ?></div>
     <?php endif; ?>
