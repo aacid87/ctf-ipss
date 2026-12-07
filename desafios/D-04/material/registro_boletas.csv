@@ -1,0 +1,13 @@
+folio,cliente_id,empresa,fecha,monto,codigo_verificacion
+BOL-001041,cli-1062,Constructora Valle Central,2026-09-18,875000,cv8a21
+BOL-001042,cli-1078,Materiales San Clemente,2026-09-19,452000,ms4b72
+BOL-001043,cli-1085,Distribuidora Maule Norte,2026-09-21,982000,dm7c19
+BOL-001044,cli-1033,Comercial Los Aromos,2026-09-22,1284500,la3f82
+BOL-001045,cli-1062,Constructora Valle Central,2026-09-25,760000,cv6d34
+BOL-001046,cli-1078,Materiales San Clemente,2026-10-02,395000,ms9e15
+BOL-001047,cli-1047,Ferretería El Roble,2026-10-10,350000,er2a67
+BOL-001048,cli-1085,Distribuidora Maule Norte,2026-10-11,1150000,dm5b43
+BOL-001049,cli-1047,Ferretería El Roble,2026-10-12,284000,er8c91
+BOL-001050,cli-1062,Constructora Valle Central,2026-10-13,960000,cv1d56
+BOL-001051,cli-1033,Comercial Los Aromos,2026-10-14,1284500,la7e94
+BOL-001052,cli-1078,Materiales San Clemente,2026-10-14,680000,ms3f28
