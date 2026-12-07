@@ -1,0 +1,10 @@
+equipo_id,usuario_asignado,departamento,ubicacion,sistema_operativo
+AS-GER-01,rvaldes,Gerencia,Talca,Windows 11
+AS-OPS-01,cmunoz,Operaciones,Talca,Windows 11
+AS-OPS-02,cmunoz,Operaciones,Curico,Windows 11
+AS-TI-01,mrojas,Tecnologias de la Informacion,Talca,Windows 11
+AS-TI-02,jcontreras,Soporte,Talca,Windows 11
+AS-FAC-01,psoto,Facturacion,Talca,Windows 11
+AS-BOD-01,lcarcamo,Bodega,Curico,Windows 10
+AS-BOD-02,lcarcamo,Bodega,Talca,Windows 10
+AS-DEV-01,sfuentealba,Desarrollo externo,Remoto,Ubuntu 24.04
