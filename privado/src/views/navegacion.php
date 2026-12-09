@@ -20,6 +20,7 @@ function render_navegacion(array $u): void
                     <li><a href="?p=desafios"<?= ($p === 'desafios' || $p === 'desafio') ? ' class="activo"' : '' ?>>Desafíos</a></li>
                     <?php if (($u['rol'] ?? '') === 'administrador'): ?>
                     <li><a href="?p=solicitudes"<?= $p === 'solicitudes' ? ' class="activo"' : '' ?>>Solicitudes</a></li>
+                    <li><a href="?p=admin_desafios"<?= $p === 'admin_desafios' ? ' class="activo"' : '' ?>>Desafíos (admin)</a></li>
                     <?php endif; ?>
                     <li>
                         <form method="post" action="?p=salir">
