@@ -28,6 +28,10 @@ if ($directorio_material !== false) {
     sort($archivos_material);
 }
 
+$st_an = db()->prepare('SELECT texto FROM analisis WHERE usuario_id = ? AND desafio_id = ?');
+$st_an->execute([$usuario['id'], $desafio['id']]);
+$texto_analisis_previo = (string) $st_an->fetchColumn();
+
 $mensaje = '';
 $tipo_mensaje = '';
 
@@ -40,41 +44,60 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     $pdo = db();
-    $cfg = config();
-    $limite = (int) obtener_configuracion($pdo, 'limite_envios', 5);
-    $ventana = (int) obtener_configuracion($pdo, 'ventana_envios_min', 10);
+    $accion = (string) ($_POST['accion'] ?? 'bandera');
 
-    if (limite_alcanzado($pdo, (int) $usuario['id'], (int) $desafio['id'], $limite, $ventana)) {
-        $mensaje = 'Superaste el límite de intentos. Espera unos minutos.';
-        $tipo_mensaje = 'aviso';
-    } else {
-        $respuesta = (string) ($_POST['bandera'] ?? '');
+    if ($accion === 'bandera') {
+        $cfg = config();
+        $limite = (int) obtener_configuracion($pdo, 'limite_envios', 5);
+        $ventana = (int) obtener_configuracion($pdo, 'ventana_envios_min', 10);
 
-        $st2 = $pdo->prepare('SELECT flag_hmac FROM challenge_flags WHERE desafio_id = ?');
-        $st2->execute([$desafio['id']]);
-        $hmac_guardado = $st2->fetchColumn();
+        if (limite_alcanzado($pdo, (int) $usuario['id'], (int) $desafio['id'], $limite, $ventana)) {
+            $mensaje = 'Superaste el límite de intentos. Espera unos minutos.';
+            $tipo_mensaje = 'aviso';
+        } else {
+            $respuesta = (string) ($_POST['bandera'] ?? '');
 
-        $correcta = $hmac_guardado !== false
-            && bandera_es_correcta($respuesta, $hmac_guardado, $cfg['hmac_secreto']);
+            $st2 = $pdo->prepare('SELECT flag_hmac FROM challenge_flags WHERE desafio_id = ?');
+            $st2->execute([$desafio['id']]);
+            $hmac_guardado = $st2->fetchColumn();
 
-        $respuesta_hmac = calcular_hmac_bandera($respuesta, $cfg['hmac_secreto']);
+            $correcta = $hmac_guardado !== false
+                && bandera_es_correcta($respuesta, $hmac_guardado, $cfg['hmac_secreto']);
 
-        $st3 = $pdo->prepare(
-            'INSERT INTO envios (usuario_id, desafio_id, respuesta_hmac, correcta, ip, enviado_en)
-             VALUES (?, ?, ?, ?, ?, NOW())'
-        );
-        $st3->execute([
-            $usuario['id'],
-            $desafio['id'],
-            $respuesta_hmac,
-            $correcta ? 1 : 0,
-            $_SERVER['REMOTE_ADDR'] ?? 'cli',
-        ]);
+            $respuesta_hmac = calcular_hmac_bandera($respuesta, $cfg['hmac_secreto']);
 
-        registrar_evento($usuario['id'], $correcta ? 'bandera_correcta' : 'bandera_incorrecta', $desafio['codigo']);
+            $st3 = $pdo->prepare(
+                'INSERT INTO envios (usuario_id, desafio_id, respuesta_hmac, correcta, ip, enviado_en)
+                 VALUES (?, ?, ?, ?, ?, NOW())'
+            );
+            $st3->execute([
+                $usuario['id'],
+                $desafio['id'],
+                $respuesta_hmac,
+                $correcta ? 1 : 0,
+                $_SERVER['REMOTE_ADDR'] ?? 'cli',
+            ]);
 
-        $mensaje = $correcta ? '¡Correcto! Bandera validada.' : 'Bandera incorrecta.';
-        $tipo_mensaje = $correcta ? 'exito' : 'error';
+            registrar_evento($usuario['id'], $correcta ? 'bandera_correcta' : 'bandera_incorrecta', $desafio['codigo']);
+
+            $mensaje = $correcta ? '¡Correcto! Bandera validada.' : 'Bandera incorrecta.';
+            $tipo_mensaje = $correcta ? 'exito' : 'error';
+        }
+    } elseif ($accion === 'analisis') {
+        $texto = trim((string) ($_POST['texto_analisis'] ?? ''));
+        $largo = mb_strlen($texto);
+        if ($largo < 50 || $largo > 4000) {
+            $mensaje = 'El análisis debe tener entre 50 y 4000 caracteres.';
+            $tipo_mensaje = 'error';
+        } else {
+            $pdo->prepare(
+                'INSERT INTO analisis (usuario_id, desafio_id, texto, enviado_en) VALUES (?, ?, ?, NOW())
+                 ON DUPLICATE KEY UPDATE texto = VALUES(texto), enviado_en = NOW()'
+            )->execute([$usuario['id'], $desafio['id'], $texto]);
+            registrar_evento($usuario['id'], 'analisis_enviado', $desafio['codigo']);
+            $mensaje = 'Análisis guardado.';
+            $tipo_mensaje = 'exito';
+        }
     }
 }
 
@@ -125,11 +148,24 @@ $clase_dificultad = [
     <form class="formulario" method="post" action="?p=desafio">
       <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
       <input type="hidden" name="codigo" value="<?= e((string) $desafio['codigo']) ?>">
+      <input type="hidden" name="accion" value="bandera">
       <div class="campo bandera">
         <label for="bandera">Bandera</label>
         <input type="text" id="bandera" name="bandera" class="mono" required>
       </div>
       <button type="submit" class="boton-ancho">Enviar</button>
+    </form>
+    <?php endif; ?>
+    <?php if ($usuario['rol'] === 'participante'): ?>
+    <form class="formulario" method="post" action="?p=desafio">
+      <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
+      <input type="hidden" name="codigo" value="<?= e((string) $desafio['codigo']) ?>">
+      <input type="hidden" name="accion" value="analisis">
+      <div class="campo">
+        <label for="texto_analisis">Análisis y mitigación (causa, corrección, evidencia)</label>
+        <textarea id="texto_analisis" name="texto_analisis" rows="8" minlength="50" maxlength="4000" required><?= e($texto_analisis_previo) ?></textarea>
+      </div>
+      <button type="submit" class="boton-ancho">Guardar análisis</button>
     </form>
     <?php endif; ?>
     <p class="mt-1"><a href="?p=desafios">Volver a los desafíos</a></p>
