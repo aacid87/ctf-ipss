@@ -83,6 +83,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $mensaje = $correcta ? '¡Correcto! Bandera validada.' : 'Bandera incorrecta.';
             $tipo_mensaje = $correcta ? 'exito' : 'error';
         }
+    } elseif ($accion === 'pista') {
+        $pista_id = (int) ($_POST['pista_id'] ?? 0);
+        $st4 = $pdo->prepare('SELECT id FROM pistas WHERE id = ? AND desafio_id = ?');
+        $st4->execute([$pista_id, $desafio['id']]);
+        if ($st4->fetchColumn()) {
+            $pdo->prepare('INSERT IGNORE INTO pistas_usadas (usuario_id, pista_id) VALUES (?, ?)')
+                ->execute([$usuario['id'], $pista_id]);
+            registrar_evento($usuario['id'], 'pista_abierta', $desafio['codigo'] . '#' . $pista_id);
+        }
+        $mensaje = 'Pista abierta.';
+        $tipo_mensaje = 'exito';
     } elseif ($accion === 'analisis') {
         $texto = trim((string) ($_POST['texto_analisis'] ?? ''));
         $largo = mb_strlen($texto);
@@ -100,6 +111,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 }
+
+$st_pi = db()->prepare('SELECT id, orden, texto, costo FROM pistas WHERE desafio_id = ? ORDER BY orden');
+$st_pi->execute([$desafio['id']]);
+$pistas = $st_pi->fetchAll();
+
+$st_ab = db()->prepare(
+    'SELECT pista_id FROM pistas_usadas WHERE usuario_id = ?
+     AND pista_id IN (SELECT id FROM pistas WHERE desafio_id = ?)'
+);
+$st_ab->execute([$usuario['id'], $desafio['id']]);
+$ids_abiertas = array_column($st_ab->fetchAll(), 'pista_id');
 
 $clase_categoria = [
     'web' => 'etiqueta-web',
@@ -139,6 +161,24 @@ $clase_dificultad = [
         <a class="boton-secundario boton-chico" href="?p=material&amp;codigo=<?= e((string) $desafio['codigo']) ?>&amp;archivo=<?= e($nombre_archivo) ?>"><?= e($nombre_archivo) ?></a>
         <?php endforeach; ?>
       </p>
+    </div>
+    <?php endif; ?>
+    <?php if (count($pistas) > 0 && $usuario['rol'] === 'participante'): ?>
+    <div class="campo">
+      <label>Pistas</label>
+      <?php foreach ($pistas as $pista): ?>
+        <?php if (in_array($pista['id'], $ids_abiertas, true)): ?>
+        <p class="alerta alerta-aviso">Pista <?= (int) $pista['orden'] ?>: <?= e((string) $pista['texto']) ?></p>
+        <?php else: ?>
+        <form method="post" action="?p=desafio" class="fila">
+          <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
+          <input type="hidden" name="codigo" value="<?= e((string) $desafio['codigo']) ?>">
+          <input type="hidden" name="accion" value="pista">
+          <input type="hidden" name="pista_id" value="<?= (int) $pista['id'] ?>">
+          <button type="submit" class="boton-secundario boton-chico">Abrir pista <?= (int) $pista['orden'] ?> (−<?= (int) $pista['costo'] ?> pts)</button>
+        </form>
+        <?php endif; ?>
+      <?php endforeach; ?>
     </div>
     <?php endif; ?>
     <?php if ($mensaje !== ''): ?>
