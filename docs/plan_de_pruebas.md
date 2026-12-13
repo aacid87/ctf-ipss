@@ -218,3 +218,21 @@ Si una prueba falla, se registra como *Fallida*, se corrige el problema y se vue
 ## 8. Registro de la ejecución
 
 Al ejecutar una prueba se completan *Resultado obtenido*, *Estado* (Aprobada o Fallida) y *Evidencia* (nombre de la captura o del informe). Las evidencias no deben mostrar contraseñas, claves, secretos ni banderas.
+
+### Semana 10 (EC2, us-east-1)
+
+Entorno: EC2 t3.small, Ubuntu 24.04 LTS, Apache 2.4.58, PHP 8.3.6-FPM, MariaDB 10.11.14; acceso por túnel SSH (https://localhost:8443). Cuentas sintéticas. Ejecutó: Ariel Araya. Fechas: 11 y 12/12/2026.
+
+| Prueba | Resultado | Detalle | Evidencia |
+|---|---|---|---|
+| P-01 Banderas | Parcial | Correcta, incorrecta, formato y límite 5/10 min conformes. Matriz de validadores: 16/16 conformes (8 aceptadas, 8 rechazadas) con cuenta nueva; material de los 8 desafíos descargado; registro en `envios` confirmado (2 envíos y 1 correcta por desafío). Falla: un desafío ya resuelto acepta reenvíos. «Suma una sola vez»: no probado (puntaje pendiente) | E098–E100, E124–E134 |
+| P-02 Control por rol | Parcial | 403 para participante y docente. Falla: denegaciones sin registro en `eventos`. El docente no tiene pistas ni panel (difiere de la matriz del EA1) | E101–E102, E113–E116 |
+| P-03 Evidencias (adaptada a texto) | Cumple | Longitud validada en el servidor, `<script>` escapado, aislamiento entre usuarios. Observación: se acepta análisis sin el desafío resuelto | E107–E112 |
+| P-04 Inyección, XSS, CSRF | Cumple | OWASP ZAP 2.17.1, 4 rondas; final con 2 alertas informativas. Hallazgo manual: login sin límite de intentos (media) | E087–E097, E103 |
+| P-05 TLS, cabeceras, cookies | Cumple (túnel) | 301 a HTTPS, HSTS, CSP, nosniff; cookies Secure, HttpOnly, SameSite=Strict; certificado autofirmado | E083 |
+| P-06 Respaldo y restauración | Parcial | Restauración en base de prueba con conteos idénticos; respaldos del 11 y 12/12 con SHA-256 coincidente en origen y destino (dump con 11 tablas). Pendiente: restaurar en instancia limpia | E118–E121, E135 |
+| P-07 Security Group | Cumple | Una regla 22/TCP /32; `ss -tlnp` confirma los servicios internos | E057, E058, E082 |
+| P-08 Carga (JMeter) | No probada | Requiere autorización del profesor guía | — |
+| P-09 Registro y aprobación | Parcial | Cuenta pendiente rechazada con mensaje genérico; ventana cerrada rechazada; ventana abierta y cerrada desde `configuracion` sin incidentes. CAPTCHA no probado (sin claves) | E084, E085, E104–E106, E117 |
+
+Hallazgos abiertos para S11: login sin límite de intentos; denegaciones sin registro en `eventos`; reenvíos duplicados en desafíos resueltos; análisis aceptado sin desafío resuelto.
