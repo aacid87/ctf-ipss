@@ -6,18 +6,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_verificar();
     $nickname = trim((string) ($_POST['nickname'] ?? ''));
     $clave = (string) ($_POST['clave'] ?? '');
+    $bloqueado = login_bloqueado($nickname);
     $st = db()->prepare('SELECT id, nickname, clave_hash, rol, estado FROM usuarios WHERE nickname = ?');
     $st->execute([$nickname]);
     $u = $st->fetch();
-    if ($u && password_verify($clave, $u['clave_hash']) && $u['estado'] === 'aprobado') {
+    if (!$bloqueado && $u && password_verify($clave, $u['clave_hash']) && $u['estado'] === 'aprobado') {
         session_regenerate_id(true);
         $_SESSION['usuario'] = ['id' => (int) $u['id'], 'nickname' => $u['nickname'], 'rol' => $u['rol']];
         registrar_evento((int) $u['id'], 'login_ok');
         header('Location: ?p=inicio');
         exit;
     }
-    registrar_evento($u ? (int) $u['id'] : null, 'login_fallido', mb_substr($nickname, 0, 190));
-    $mensaje = 'Nickname o clave incorrectos, o la cuenta aún no está aprobada.';
+    if ($bloqueado) {
+        registrar_evento($u ? (int) $u['id'] : null, 'login_bloqueado', mb_substr($nickname, 0, 190));
+        $mensaje = 'Demasiados intentos fallidos. Espera 10 minutos e inténtalo de nuevo.';
+    } else {
+        registrar_evento($u ? (int) $u['id'] : null, 'login_fallido', mb_substr($nickname, 0, 190));
+        $mensaje = 'Nickname o clave incorrectos, o la cuenta aún no está aprobada.';
+    }
 }
 ?>
 <!DOCTYPE html>
