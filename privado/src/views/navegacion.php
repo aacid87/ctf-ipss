@@ -18,6 +18,7 @@ function render_navegacion(array $u): void
                 <ul class="menu">
                     <li><a href="?p=inicio"<?= $p === 'inicio' ? ' class="activo"' : '' ?>>Inicio</a></li>
                     <li><a href="?p=desafios"<?= ($p === 'desafios' || $p === 'desafio') ? ' class="activo"' : '' ?>>Desafíos</a></li>
+                    <li><a href="?p=clasificacion"<?= $p === 'clasificacion' ? ' class="activo"' : '' ?>>Clasificación</a></li>
                     <?php if (($u['rol'] ?? '') === 'administrador'): ?>
                     <li><a href="?p=solicitudes"<?= $p === 'solicitudes' ? ' class="activo"' : '' ?>>Solicitudes</a></li>
                     <li><a href="?p=admin_desafios"<?= $p === 'admin_desafios' ? ' class="activo"' : '' ?>>Desafíos (admin)</a></li>
