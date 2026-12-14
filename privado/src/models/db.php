@@ -34,3 +34,14 @@ function registrar_evento(?int $usuarioId, string $accion, ?string $detalle = nu
     $st = db()->prepare('INSERT INTO eventos (usuario_id, accion, detalle, ip) VALUES (?, ?, ?, ?)');
     $st->execute([$usuarioId, $accion, $detalle, $_SERVER['REMOTE_ADDR'] ?? 'cli']);
 }
+
+/** Cuenta los login_fallido del nickname en la ventana; el conteo es por nickname porque en el túnel todas las IP son 127.0.0.1. */
+function login_bloqueado(string $nickname, int $maxFallos = 5, int $ventanaMin = 10): bool
+{
+    $st = db()->prepare(
+        "SELECT COUNT(*) FROM eventos WHERE accion = 'login_fallido' AND detalle = ? "
+        . 'AND creado_en >= (NOW() - INTERVAL ' . (int) $ventanaMin . ' MINUTE)'
+    );
+    $st->execute([mb_substr($nickname, 0, 190)]);
+    return (int) $st->fetchColumn() >= $maxFallos;
+}

@@ -39,8 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_verificar();
 
     if ($usuario['rol'] !== 'participante') {
-        http_response_code(403);
-        exit('Acceso denegado.');
+        acceso_denegado($usuario);
     }
 
     $pdo = db();
