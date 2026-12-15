@@ -57,6 +57,7 @@ CREATE TABLE desafios (
   puntaje_analisis SMALLINT UNSIGNED NOT NULL,
   enunciado TEXT NOT NULL,
   pregunta VARCHAR(255) NOT NULL,
+  solucion TEXT NULL,
   publicado TINYINT(1) NOT NULL DEFAULT 0,
   creado_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
