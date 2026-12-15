@@ -172,12 +172,12 @@ $clase_dificultad = [
       </p>
     </div>
     <?php endif; ?>
-    <?php if (count($pistas) > 0 && $usuario['rol'] === 'participante'): ?>
+    <?php if (count($pistas) > 0): ?>
     <div class="campo">
       <label>Pistas</label>
       <?php foreach ($pistas as $pista): ?>
-        <?php if (in_array($pista['id'], $ids_abiertas, true)): ?>
-        <p class="alerta alerta-aviso">Pista <?= (int) $pista['orden'] ?>: <?= e((string) $pista['texto']) ?></p>
+        <?php if ($usuario['rol'] !== 'participante' || in_array($pista['id'], $ids_abiertas, true)): ?>
+        <p class="alerta alerta-aviso">Pista <?= (int) $pista['orden'] ?><?= $usuario['rol'] !== 'participante' ? ' (−' . (int) $pista['costo'] . ' pts)' : '' ?>: <?= e((string) $pista['texto']) ?></p>
         <?php else: ?>
         <form method="post" action="?p=desafio" class="fila">
           <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
