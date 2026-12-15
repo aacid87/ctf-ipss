@@ -23,6 +23,9 @@ function render_navegacion(array $u): void
                     <li><a href="?p=solicitudes"<?= $p === 'solicitudes' ? ' class="activo"' : '' ?>>Solicitudes</a></li>
                     <li><a href="?p=admin_desafios"<?= $p === 'admin_desafios' ? ' class="activo"' : '' ?>>Desafíos (admin)</a></li>
                     <?php endif; ?>
+                    <?php if (($u['rol'] ?? '') === 'docente'): ?>
+                    <li><a href="?p=evaluaciones"<?= $p === 'evaluaciones' ? ' class="activo"' : '' ?>>Evaluaciones</a></li>
+                    <?php endif; ?>
                     <li>
                         <form method="post" action="?p=salir">
                             <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
