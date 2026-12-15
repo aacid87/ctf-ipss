@@ -46,6 +46,8 @@ function clasificacion(PDO $pdo): array
     $filas = $pdo->query(<<<'SQL'
         SELECT u.id AS usuario_id, u.nickname,
                COALESCE(SUM(GREATEST(0, CAST(d.puntaje_bandera AS SIGNED) - COALESCE(c.costo, 0)) + COALESCE(a.pts, 0)), 0) AS puntos,
+                 COALESCE(SUM(GREATEST(0, CAST(d.puntaje_bandera AS SIGNED) - COALESCE(c.costo, 0))), 0) AS puntos_bandera,
+                 COALESCE(SUM(CASE WHEN d.id IS NOT NULL THEN COALESCE(a.pts, 0) END), 0) AS puntos_analisis,
                COUNT(d.id) AS resueltos,
                MAX(CASE WHEN d.id IS NOT NULL THEN r.resuelto_en END) AS ultimo
         FROM usuarios u
@@ -77,6 +79,8 @@ function clasificacion(PDO $pdo): array
     foreach ($filas as &$f) {
         $f['puesto'] = ++$puesto;
         $f['puntos'] = (int) $f['puntos'];
+        $f['puntos_bandera'] = (int) $f['puntos_bandera'];
+        $f['puntos_analisis'] = (int) $f['puntos_analisis'];
         $f['resueltos'] = (int) $f['resueltos'];
     }
     unset($f);

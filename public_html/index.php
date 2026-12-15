@@ -21,6 +21,7 @@ $rutas = [
     'material' => 'material.php',
     'admin_desafios' => 'admin_desafios.php',
     'evaluaciones' => 'evaluaciones.php',
+    'reporte_clasificacion' => 'reporte_clasificacion.php',
 ];
 
 $p = $_GET['p'] ?? 'inicio';
