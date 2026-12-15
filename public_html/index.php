@@ -17,6 +17,7 @@ $rutas = [
     'solicitudes' => 'solicitudes.php',
     'desafios' => 'desafios.php',
     'desafio' => 'desafio.php',
+    'clasificacion' => 'clasificacion.php',
     'material' => 'material.php',
     'admin_desafios' => 'admin_desafios.php',
 ];

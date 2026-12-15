@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require __DIR__ . '/../security/banderas.php';
 require_once __DIR__ . '/../views/navegacion.php';
+require_once __DIR__ . '/../models/puntaje.php';
 
 $usuario = requiere_rol(['participante', 'docente', 'administrador']);
 
@@ -50,7 +51,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $limite = (int) obtener_configuracion($pdo, 'limite_envios', 5);
         $ventana = (int) obtener_configuracion($pdo, 'ventana_envios_min', 10);
 
-        if (limite_alcanzado($pdo, (int) $usuario['id'], (int) $desafio['id'], $limite, $ventana)) {
+        if (desafio_resuelto($pdo, (int) $usuario['id'], (int) $desafio['id'])) {
+            $mensaje = 'Ya resolviste este desafío; no se aceptan más envíos.';
+            $tipo_mensaje = 'aviso';
+        } elseif (limite_alcanzado($pdo, (int) $usuario['id'], (int) $desafio['id'], $limite, $ventana)) {
             $mensaje = 'Superaste el límite de intentos. Espera unos minutos.';
             $tipo_mensaje = 'aviso';
         } else {
@@ -96,7 +100,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($accion === 'analisis') {
         $texto = trim((string) ($_POST['texto_analisis'] ?? ''));
         $largo = mb_strlen($texto);
-        if ($largo < 50 || $largo > 4000) {
+        if (!desafio_resuelto($pdo, (int) $usuario['id'], (int) $desafio['id'])) {
+            $mensaje = 'Resuelve el desafío antes de enviar tu análisis.';
+            $tipo_mensaje = 'error';
+        } elseif ($largo < 50 || $largo > 4000) {
             $mensaje = 'El análisis debe tener entre 50 y 4000 caracteres.';
             $tipo_mensaje = 'error';
         } else {
@@ -110,6 +117,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 }
+
+$puntos_bandera = puntos_bandera(db(), (int) $usuario['id'], (int) $desafio['id']);
+$resuelto = $puntos_bandera !== null;
 
 $st_pi = db()->prepare('SELECT id, orden, texto, costo FROM pistas WHERE desafio_id = ? ORDER BY orden');
 $st_pi->execute([$desafio['id']]);
@@ -183,7 +193,7 @@ $clase_dificultad = [
     <?php if ($mensaje !== ''): ?>
     <div class="alerta alerta-<?= e($tipo_mensaje) ?>"><?= e($mensaje) ?></div>
     <?php endif; ?>
-    <?php if ($usuario['rol'] === 'participante'): ?>
+    <?php if ($usuario['rol'] === 'participante' && !$resuelto): ?>
     <form class="formulario" method="post" action="?p=desafio">
       <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
       <input type="hidden" name="codigo" value="<?= e((string) $desafio['codigo']) ?>">
@@ -195,7 +205,10 @@ $clase_dificultad = [
       <button type="submit" class="boton-ancho">Enviar</button>
     </form>
     <?php endif; ?>
-    <?php if ($usuario['rol'] === 'participante'): ?>
+    <?php if ($usuario['rol'] === 'participante' && $resuelto): ?>
+    <div class="alerta alerta-exito">Desafío resuelto: <?= (int) $puntos_bandera ?> pts de bandera.</div>
+    <?php endif; ?>
+    <?php if ($usuario['rol'] === 'participante' && $resuelto): ?>
     <form class="formulario" method="post" action="?p=desafio">
       <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
       <input type="hidden" name="codigo" value="<?= e((string) $desafio['codigo']) ?>">
@@ -206,6 +219,9 @@ $clase_dificultad = [
       </div>
       <button type="submit" class="boton-ancho">Guardar análisis</button>
     </form>
+    <?php endif; ?>
+    <?php if ($usuario['rol'] === 'participante' && !$resuelto): ?>
+    <p class="texto-suave">Resuelve el desafío para enviar tu análisis.</p>
     <?php endif; ?>
     <p class="mt-1"><a href="?p=desafios">Volver a los desafíos</a></p>
   </section>
