@@ -31,8 +31,24 @@ function csrf_verificar(): void
     }
 }
 
+/** Usuario de la sesión. El rol y el estado se releen de la BD en cada solicitud: un bloqueo o un cambio de rol vale de inmediato. */
 function usuario_actual(): ?array
 {
+    static $resuelto = false;
+    if (!$resuelto) {
+        $resuelto = true;
+        $u = $_SESSION['usuario'] ?? null;
+        if ($u !== null) {
+            $st = db()->prepare('SELECT rol, estado FROM usuarios WHERE id = ?');
+            $st->execute([(int) $u['id']]);
+            $fila = $st->fetch();
+            if ($fila === false || $fila['estado'] !== 'aprobado') {
+                unset($_SESSION['usuario']);
+            } else {
+                $_SESSION['usuario']['rol'] = $fila['rol'];
+            }
+        }
+    }
     return $_SESSION['usuario'] ?? null;
 }
 
