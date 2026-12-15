@@ -3,8 +3,19 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../security/validacion.php';
 
-$abierto = db()->query("SELECT valor FROM configuracion WHERE clave = 'registro_abierto'")->fetchColumn();
-if ($abierto !== '1') {
+// RF-13: el registro se abre solo si el interruptor está en 1 y la hora de la BD está dentro de la ventana.
+// registro_desde / registro_hasta: 'AAAA-MM-DD HH:MM:SS' o vacío (sin límite). Un formato inválido deja el registro cerrado.
+$cfg = db()->query("SELECT clave, valor FROM configuracion WHERE clave IN ('registro_abierto', 'registro_desde', 'registro_hasta')")
+    ->fetchAll(PDO::FETCH_KEY_PAIR);
+$desde = trim((string) ($cfg['registro_desde'] ?? ''));
+$hasta = trim((string) ($cfg['registro_hasta'] ?? ''));
+$formato_ok = static fn (string $v): bool => $v === '' || preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/', $v) === 1;
+$ahora = (string) db()->query('SELECT NOW()')->fetchColumn();
+$abierto = ($cfg['registro_abierto'] ?? '') === '1'
+    && $formato_ok($desde) && $formato_ok($hasta)
+    && ($desde === '' || $ahora >= $desde)
+    && ($hasta === '' || $ahora <= $hasta);
+if (!$abierto) {
     exit('El registro está cerrado.');
 }
 
