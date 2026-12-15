@@ -190,6 +190,12 @@ $clase_dificultad = [
       <?php endforeach; ?>
     </div>
     <?php endif; ?>
+    <?php if ($usuario['rol'] !== 'participante' && trim((string) ($desafio['solucion'] ?? '')) !== ''): ?>
+    <div class="campo">
+      <label>Solución (solo docente y administrador)</label>
+      <p class="alerta alerta-aviso"><?= nl2br(e((string) $desafio['solucion'])) ?></p>
+    </div>
+    <?php endif; ?>
     <?php if ($mensaje !== ''): ?>
     <div class="alerta alerta-<?= e($tipo_mensaje) ?>"><?= e($mensaje) ?></div>
     <?php endif; ?>
