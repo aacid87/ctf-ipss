@@ -22,6 +22,7 @@ $rutas = [
     'admin_desafios' => 'admin_desafios.php',
     'evaluaciones' => 'evaluaciones.php',
     'reporte_clasificacion' => 'reporte_clasificacion.php',
+    'admin_usuarios' => 'admin_usuarios.php',
 ];
 
 $p = $_GET['p'] ?? 'inicio';
