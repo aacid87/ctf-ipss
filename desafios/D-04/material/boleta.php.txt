@@ -21,8 +21,7 @@ if ($folio === false) {
     exit('Identificador inválido.');
 }
 
-$sql = "SELECT folio, cliente_id, fecha, monto, codigo_verificacion
-        FROM boletas WHERE folio = ?";
+$sql = "SELECT folio, cliente_id, fecha, monto, codigo_verificacion FROM boletas WHERE folio = ?";
 
 $stmt = $pdo->prepare($sql);
 $stmt->execute([$folio]);
