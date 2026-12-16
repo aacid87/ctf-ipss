@@ -15,7 +15,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $rol_nuevo = $_POST['rol'] ?? '';
     $objetivo = false;
     if ($id !== false) {
-        $st = $pdo->prepare("SELECT id, rol, estado FROM usuarios WHERE id = ? AND estado IN ('aprobado', 'bloqueado')");
+        $st = $pdo->prepare("SELECT id, rol, estado FROM usuarios WHERE id = ? AND estado IN ('aprobado', 'bloqueado') AND NOT EXISTS (SELECT 1 FROM solicitudes_registro s WHERE s.usuario_id = usuarios.id AND s.resultado = 'rechazada')");
         $st->execute([$id]);
         $objetivo = $st->fetch();
     }
@@ -46,7 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$usuarios = db()->query("SELECT id, nickname, rol, estado FROM usuarios WHERE estado IN ('aprobado', 'bloqueado') ORDER BY id")->fetchAll();
+$usuarios = db()->query("SELECT id, nickname, rol, estado FROM usuarios WHERE estado IN ('aprobado', 'bloqueado') AND NOT EXISTS (SELECT 1 FROM solicitudes_registro s WHERE s.usuario_id = usuarios.id AND s.resultado = 'rechazada') ORDER BY id")->fetchAll();
 ?>
 <!DOCTYPE html>
 <html lang="es">
