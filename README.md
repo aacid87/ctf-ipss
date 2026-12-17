@@ -235,11 +235,11 @@ curl -Ik  https://<nombre-del-servidor>/assets/img/                 # 403, sin l
 sudo ss -tlnp                                                       # 3306 solo en 127.0.0.1
 ```
 
-Integridad del material de los desafíos (cada desafío trae su `SHA256SUMS`; la ubicación del archivo varía, por eso hay dos casos):
+Integridad del material de los desafíos (cada desafío trae su `SHA256SUMS` junto a la carpeta `material/`):
 
 ```bash
 cd /var/www/ctf-ipss
-for d in desafios/D-0*; do echo "== $d"; if [ -f "$d/SHA256SUMS" ]; then (cd "$d/material" && sha256sum -c ../SHA256SUMS); else (cd "$d/material" && sha256sum -c SHA256SUMS); fi; done
+for d in desafios/D-0*; do echo "== $d"; (cd "$d/material" && sha256sum -c ../SHA256SUMS); done
 ```
 
 Todos los archivos deben salir `OK`.
