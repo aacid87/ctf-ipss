@@ -89,7 +89,7 @@ nano /var/www/ctf-ipss/privado/config.php
 | `db_host` | `127.0.0.1` (conexión TCP; no use socket Unix) |
 | `hmac_secreto` | la cadena generada con `openssl rand -hex 32` |
 | `url_base` | la URL pública con `https://` (la aplicación actual no la lee; las redirecciones son relativas) |
-| `ruta_assets` | `/srv/hg/assets` (texto simple, sin `__DIR__`) |
+| `ruta_assets` | deje el valor de la plantilla (la aplicación actual no la lee; ver más abajo) |
 | `mostrar_errores` | `false` |
 
 **Guarde el `hmac_secreto`.** Sin él, las banderas guardadas no se pueden validar, ni siquiera con un respaldo de la base.
@@ -100,13 +100,7 @@ sudo chown www-data:www-data /var/www/ctf-ipss/privado/config.php
 sudo chmod 640 /var/www/ctf-ipss/privado/config.php
 ```
 
-Material de los desafíos, fuera de la raíz web:
-
-```bash
-sudo mkdir -p /srv/hg/assets
-sudo cp -r /var/www/ctf-ipss/desafios/* /srv/hg/assets/
-sudo chown -R www-data:www-data /srv/hg/assets
-```
+Material de los desafíos: la aplicación lo entrega desde `/var/www/ctf-ipss/desafios/D-0X/material`, que llega con el clonado. Esa carpeta está fuera de la raíz web (`public_html`), así que no se puede abrir directamente desde el navegador: solo se descarga con sesión iniciada, desde la página de cada desafío. No hay que copiarlo a otra carpeta.
 
 ## 7. Apache, PHP-FPM y HTTPS
 
@@ -307,19 +301,19 @@ git pull --ff-only
 sudo systemctl reload php8.3-fpm
 ```
 
-Si cambió el material de los desafíos, copie los archivos modificados a `/srv/hg/assets` y vuelva a dejar el dueño en `www-data` (sección 6).
+Si cambió el material de los desafíos, el `git pull` lo actualiza en `desafios/`; compruébelo con el bucle de huellas de la sección 10.
 
 ## 12. Respaldos
 
 ```bash
 mkdir -p ~/respaldos && chmod 700 ~/respaldos
 sudo mariadb-dump -u root -p --single-transaction db_ctf_ipss > ~/respaldos/db_ctf_ipss_$(date +%F).sql
-sudo tar czf ~/respaldos/archivos_$(date +%F).tar.gz /srv/hg/assets /var/www/ctf-ipss/privado/config.php /etc/apache2/sites-available/ctf.conf /etc/apache2/sites-available/ctf-ssl.conf /etc/apache2/conf-available/security.conf /etc/php/8.3/fpm/php.ini
+sudo tar czf ~/respaldos/archivos_$(date +%F).tar.gz /var/www/ctf-ipss/privado/config.php /etc/apache2/sites-available/ctf.conf /etc/apache2/sites-available/ctf-ssl.conf /etc/apache2/conf-available/security.conf /etc/php/8.3/fpm/php.ini
 sudo chown $USER:$USER ~/respaldos/*.tar.gz && chmod 600 ~/respaldos/*
 sha256sum ~/respaldos/*
 ```
 
-Los respaldos contienen secretos (hashes de cuentas y `config.php`): no los suba al repositorio. Cópielos fuera del servidor y compare el `sha256sum` en origen y destino.
+El material de los desafíos no se respalda aquí porque está en el repositorio. Los respaldos contienen secretos (hashes de cuentas y `config.php`): no los suba al repositorio. Cópielos fuera del servidor y compare el `sha256sum` en origen y destino.
 
 Para restaurar en una instancia nueva, siga las secciones 3 a 7, importe el `.sql` en lugar de los tres archivos de la sección 5 y restaure `config.php` desde el `.tar.gz` (conserva el mismo `hmac_secreto`). La clave del usuario `ctf_web` que cree en la base nueva (sección 5) debe coincidir con `db_clave` del `config.php` restaurado; si no coincide, ajuste `db_clave`.
 
