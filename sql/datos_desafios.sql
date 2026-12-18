@@ -47,7 +47,7 @@ Durante la investigación preliminar, el equipo de TI detectó actividad sospech
 
 Como analista de ciberseguridad contratado para investigar el incidente, dispones del código fuente del módulo de descarga de boletas, el correo del cliente afectado, un registro de documentos comerciales y los registros de acceso al portal.
 
-Tu misión consiste en identificar la falla de seguridad presente en el código, determinar qué documento corresponde al reclamo y analizar el posible alcance de la exposición de información.', '¿En qué línea está la condición SQL que permite consultar una boleta sin verificar su propietario y cuál es el código de verificación de la boleta del reclamo de Ferretería El Roble? Formato: IPSS{linea-codigo}.', 0);
+Tu misión consiste en identificar la falla de seguridad presente en el código, determinar qué documento corresponde al reclamo y analizar el posible alcance de la exposición de información. En tu análisis, prioriza el hallazgo con CVSS v3.1: indica el vector base y el puntaje, y justifica cada métrica con lo que observas en el código y en los registros.', '¿En qué línea está la condición SQL que permite consultar una boleta sin verificar su propietario y cuál es el código de verificación de la boleta del reclamo de Ferretería El Roble? Formato: IPSS{linea-codigo}.', 0);
 
 INSERT INTO pistas (desafio_id, orden, texto, costo) VALUES
   ((SELECT id FROM desafios WHERE codigo = 'D-04'), 1, 'Comprueba si el identificador del cliente recuperado desde la sesión se utiliza posteriormente en la consulta SQL.', 30),
