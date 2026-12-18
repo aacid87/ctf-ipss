@@ -32,7 +32,7 @@ sudo apt install -y apache2 php8.3-fpm php8.3-mysql php8.3-cli php8.3-common php
 sudo mysql_secure_installation
 ```
 
-En `mysql_secure_installation`: defina una clave para root, responda **no** a cambiar a `unix_socket`, y **sí** a eliminar usuarios anónimos, bloquear el acceso remoto de root, eliminar la base `test` y recargar privilegios.
+En `mysql_secure_installation` las preguntas aparecen en este orden: primero si desea cambiar a autenticación `unix_socket` (responda **no**) y después la clave de root (defina una). Luego responda **sí** a eliminar usuarios anónimos, bloquear el acceso remoto de root, eliminar la base `test` y recargar privilegios.
 
 ## 4. Obtener el código
 
@@ -43,7 +43,7 @@ sudo mkdir -p /var/www/ctf-ipss && sudo chown $USER:$USER /var/www/ctf-ipss
 git clone https://github.com/aacid87/ctf-ipss.git /var/www/ctf-ipss
 ```
 
-Al pedir credenciales, use su usuario de GitHub y un token de acceso personal, o clone por SSH si tiene una llave configurada.
+Al pedir credenciales, use su usuario de GitHub como usuario y un token como contraseña. Lo recomendable es un token *fine-grained* de solo lectura (en GitHub: Settings > Developer settings > Personal access tokens > Fine-grained tokens), con permiso `Contents: Read-only` solo sobre este repositorio y una vigencia corta (por ejemplo, 1 día). **Revoque el token apenas termine el clonado.** Alternativa: clonar por SSH si tiene una llave configurada.
 
 ## 5. Base de datos
 
@@ -53,10 +53,12 @@ sudo mariadb -u root -p
 
 ```sql
 CREATE DATABASE db_ctf_ipss CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE USER 'ctf_web'@'localhost' IDENTIFIED BY '<clave-propia-larga>';
+CREATE USER 'ctf_web'@'localhost' IDENTIFIED BY 'REEMPLACE_ESTA_CLAVE';
 GRANT SELECT, INSERT, UPDATE, DELETE ON db_ctf_ipss.* TO 'ctf_web'@'localhost';
 FLUSH PRIVILEGES;
 ```
+
+**Antes de ejecutar el bloque anterior, reemplace `REEMPLACE_ESTA_CLAVE` por una clave larga y propia.** Si se ejecuta tal cual, el usuario `ctf_web` queda con una clave pública y conocida; en ese caso corríjala de inmediato con `ALTER USER 'ctf_web'@'localhost' IDENTIFIED BY '<su clave>';`. Anótela: es la que va en `db_clave` (sección 6).
 
 Importe el esquema **como root y en este orden**:
 
@@ -86,7 +88,7 @@ nano /var/www/ctf-ipss/privado/config.php
 | `db_clave` | la clave del usuario `ctf_web` |
 | `db_host` | `127.0.0.1` (conexión TCP; no use socket Unix) |
 | `hmac_secreto` | la cadena generada con `openssl rand -hex 32` |
-| `url_base` | la URL pública con `https://` |
+| `url_base` | la URL pública con `https://` (la aplicación actual no la lee; las redirecciones son relativas) |
 | `ruta_assets` | `/srv/hg/assets` (texto simple, sin `__DIR__`) |
 | `mostrar_errores` | `false` |
 
@@ -124,36 +126,53 @@ session.cookie_httponly = 1
 session.cookie_samesite = Strict
 ```
 
+Para dejarlas así sin editar a mano (una sola línea):
+
+```bash
+sudo sed -i -E 's/^;?\s*expose_php\s*=.*/expose_php = Off/; s/^;?\s*session\.cookie_secure\s*=.*/session.cookie_secure = 1/; s/^;?\s*session\.cookie_httponly\s*=.*/session.cookie_httponly = 1/; s/^;?\s*session\.cookie_samesite\s*=.*/session.cookie_samesite = Strict/' /etc/php/8.3/fpm/php.ini
+```
+
+Verifique que aparezcan exactamente esas cuatro líneas:
+
+```bash
+grep -nE '^(expose_php|session\.cookie_(secure|httponly|samesite)) *=' /etc/php/8.3/fpm/php.ini
+```
+
 ```bash
 sudo systemctl restart php8.3-fpm
 ```
 
 ### 7.2 Certificado TLS
 
+Los comandos largos van en **una sola línea**: al pegar en la terminal, una continuación con `\` o un bloque de varias líneas puede cortarse. Si pasa, repita el comando completo.
+
 Para pruebas sirve un certificado autofirmado (el navegador mostrará una advertencia). Para uso público use uno emitido por una autoridad reconocida, por ejemplo Let's Encrypt.
 
 ```bash
 sudo mkdir -p /etc/ssl/ctf-ipss
-sudo openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
-  -keyout /etc/ssl/ctf-ipss/ctf-ipss.key -out /etc/ssl/ctf-ipss/ctf-ipss.crt \
-  -subj "/C=CL/ST=Region Metropolitana/L=Santiago/O=IPSS/CN=<nombre-del-servidor>"
+sudo openssl req -x509 -nodes -days 365 -newkey rsa:2048 -keyout /etc/ssl/ctf-ipss/ctf-ipss.key -out /etc/ssl/ctf-ipss/ctf-ipss.crt -subj "/C=CL/ST=Region Metropolitana/L=Santiago/O=IPSS/CN=<nombre-del-servidor>"
 sudo chmod 600 /etc/ssl/ctf-ipss/ctf-ipss.key
 ```
 
 ### 7.3 Sitios de Apache
 
+Reemplace `<nombre-del-servidor>` por el nombre real en cada aparición antes de ejecutar los bloques.
+
 `/etc/apache2/sites-available/ctf.conf` (solo redirige a HTTPS):
 
-```apache
+```bash
+sudo tee /etc/apache2/sites-available/ctf.conf >/dev/null <<'EOF'
 <VirtualHost *:80>
     ServerName <nombre-del-servidor>
     Redirect permanent / https://<nombre-del-servidor>/
 </VirtualHost>
+EOF
 ```
 
 `/etc/apache2/sites-available/ctf-ssl.conf`:
 
-```apache
+```bash
+sudo tee /etc/apache2/sites-available/ctf-ssl.conf >/dev/null <<'EOF'
 <VirtualHost *:443>
     ServerName <nombre-del-servidor>
     DocumentRoot /var/www/ctf-ipss/public_html
@@ -174,7 +193,10 @@ sudo chmod 600 /etc/ssl/ctf-ipss/ctf-ipss.key
 
     Header always set Strict-Transport-Security "max-age=31536000"
 </VirtualHost>
+EOF
 ```
+
+Si el pegado del bloque se corta, cree cada archivo con `sudo nano <ruta>` y pegue solo el contenido entre las líneas `<<'EOF'` y `EOF`.
 
 Use `*:80` y `*:443` y no `127.0.0.1`: un nombre que también resuelve por IPv6 falla con «wrong version number» si el sitio está ligado solo a IPv4.
 
@@ -188,6 +210,18 @@ ServerSignature Off
 TraceEnable Off
 Header always set Content-Security-Policy "default-src 'self'; object-src 'none'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'"
 Header always set X-Content-Type-Options "nosniff"
+```
+
+Para dejarlo así, agregue las cinco líneas al final del archivo (para estas tres directivas prevalece la última que aparece):
+
+```bash
+sudo tee -a /etc/apache2/conf-available/security.conf >/dev/null <<'EOF'
+ServerTokens Prod
+ServerSignature Off
+TraceEnable Off
+Header always set Content-Security-Policy "default-src 'self'; object-src 'none'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'"
+Header always set X-Content-Type-Options "nosniff"
+EOF
 ```
 
 ### 7.5 Activar
@@ -280,16 +314,14 @@ Si cambió el material de los desafíos, copie los archivos modificados a `/srv/
 ```bash
 mkdir -p ~/respaldos && chmod 700 ~/respaldos
 sudo mariadb-dump -u root -p --single-transaction db_ctf_ipss > ~/respaldos/db_ctf_ipss_$(date +%F).sql
-sudo tar czf ~/respaldos/archivos_$(date +%F).tar.gz /srv/hg/assets /var/www/ctf-ipss/privado/config.php \
-  /etc/apache2/sites-available/ctf.conf /etc/apache2/sites-available/ctf-ssl.conf \
-  /etc/apache2/conf-available/security.conf /etc/php/8.3/fpm/php.ini
+sudo tar czf ~/respaldos/archivos_$(date +%F).tar.gz /srv/hg/assets /var/www/ctf-ipss/privado/config.php /etc/apache2/sites-available/ctf.conf /etc/apache2/sites-available/ctf-ssl.conf /etc/apache2/conf-available/security.conf /etc/php/8.3/fpm/php.ini
 sudo chown $USER:$USER ~/respaldos/*.tar.gz && chmod 600 ~/respaldos/*
 sha256sum ~/respaldos/*
 ```
 
 Los respaldos contienen secretos (hashes de cuentas y `config.php`): no los suba al repositorio. Cópielos fuera del servidor y compare el `sha256sum` en origen y destino.
 
-Para restaurar en una instancia nueva, siga las secciones 3 a 7, importe el `.sql` en lugar de los tres archivos de la sección 5 y restaure `config.php` desde el `.tar.gz` (conserva el mismo `hmac_secreto`).
+Para restaurar en una instancia nueva, siga las secciones 3 a 7, importe el `.sql` en lugar de los tres archivos de la sección 5 y restaure `config.php` desde el `.tar.gz` (conserva el mismo `hmac_secreto`). La clave del usuario `ctf_web` que cree en la base nueva (sección 5) debe coincidir con `db_clave` del `config.php` restaurado; si no coincide, ajuste `db_clave`.
 
 ## 13. Pruebas
 
