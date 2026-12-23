@@ -1,4 +1,4 @@
--- Catálogo de desafíos CTF IPSS, versión 3.
+-- Catálogo de desafíos CTF IPSS.
 -- Ejecutar una vez con las tablas desafios y pistas vacías.
 SET NAMES utf8mb4;
 START TRANSACTION;

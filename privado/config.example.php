@@ -9,7 +9,7 @@ return [
     'db_host'         => '127.0.0.1',      // en producción: socket Unix
     'hmac_secreto'    => 'CAMBIAR',        // clave para el HMAC de las banderas
     'url_base'        => 'http://ctf.localhost',
-    'ruta_assets'     => __DIR__ . '/../desafios',  // en producción: /srv/hg/assets
+    'ruta_assets'     => __DIR__ . '/../desafios',  // carpeta del material (la aplicación actual no la lee)
     'mostrar_errores' => true,             // false en producción
 ];
 
