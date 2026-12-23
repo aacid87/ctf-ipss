@@ -2,7 +2,7 @@
 
 ## 1. Objetivo
 
-Verificar que la plataforma Hacking Game IPSS cumple sus requisitos funcionales y que sus controles de seguridad operan correctamente, antes del piloto con estudiantes.
+Verificar que la plataforma Hacking Game IPSS cumple sus requisitos funcionales y que sus controles de seguridad operan correctamente, antes del piloto con estudiantes. El piloto finalmente no se realizó.
 
 ## 2. Alcance
 
@@ -41,9 +41,9 @@ Cada prueba define su resultado esperado antes de ejecutarse. *Resultado obtenid
 | Requisito previo | Un desafío publicado y una cuenta de participante aprobada |
 | Pasos | 1. Iniciar sesión como participante. 2. Enviar la bandera correcta. 3. Enviar la respuesta incorrecta conocida. 4. Enviar la bandera correcta con espacios al inicio y al final, y escrita en minúsculas. 5. Enviar respuestas incorrectas hasta superar el límite de intentos |
 | Resultado esperado | Solo la bandera correcta suma puntaje, una sola vez; todos los intentos quedan registrados; las variaciones de formato se tratan según la regla definida; al superar el límite se bloquea temporalmente el envío |
-| Resultado obtenido | |
-| Estado | Pendiente |
-| Evidencia | |
+| Resultado obtenido | Solo la bandera correcta suma, una sola vez; 16 de 16 casos del validador conformes; límite de 5 envíos en 10 minutos; un desafío resuelto ya no acepta reenvíos |
+| Estado | Aprobada |
+| Evidencia | E098–E100, E124–E134; capturas de la instalación independiente |
 
 ### P-02 Control de acceso por rol
 
@@ -54,9 +54,9 @@ Cada prueba define su resultado esperado antes de ejecutarse. *Resultado obtenid
 | Requisito previo | Cuentas de participante, docente y administrador |
 | Pasos | 1. Iniciar sesión como participante. 2. Intentar ver la solución docente de un desafío. 3. Intentar exportar reportes. 4. Intentar gestionar usuarios. 5. Repetir los pasos 2 a 4 escribiendo la URL directamente en el navegador |
 | Resultado esperado | Acceso denegado en el servidor en todos los casos; cada intento queda registrado en la bitácora de eventos |
-| Resultado obtenido | |
-| Estado | Pendiente |
-| Evidencia | |
+| Resultado obtenido | Acceso denegado en el servidor para los tres roles según sus permisos, con el intento registrado en `eventos` |
+| Estado | Aprobada |
+| Evidencia | E213–E217, E227 |
 
 ### P-03 Carga de evidencias
 
@@ -67,9 +67,9 @@ Cada prueba define su resultado esperado antes de ejecutarse. *Resultado obtenid
 | Requisito previo | Dos cuentas de participante aprobadas |
 | Pasos | 1. Subir un archivo de tipo y tamaño permitidos. 2. Subir un tipo no permitido. 3. Subir un archivo que supere el tamaño máximo. 4. Con la segunda cuenta, intentar abrir la evidencia de la primera |
 | Resultado esperado | Solo se aceptan los tipos y tamaños permitidos; los archivos se guardan fuera de la carpeta pública; ningún participante accede a evidencias ajenas |
-| Resultado obtenido | |
-| Estado | Pendiente |
-| Evidencia | |
+| Resultado obtenido | Adaptada: el análisis se entrega como texto, sin archivos. Longitud validada en el servidor, HTML mostrado como texto, sin acceso a análisis ajenos y solo para desafíos resueltos. Seis casos por petición directa conformes |
+| Estado | Aprobada (adaptada a texto) |
+| Evidencia | E107–E112, E224; capturas de la instalación independiente |
 
 ### P-04 Inyección, XSS y CSRF
 
@@ -80,9 +80,9 @@ Cada prueba define su resultado esperado antes de ejecutarse. *Resultado obtenid
 | Requisito previo | Plataforma desplegada; autorización del profesor guía |
 | Pasos | 1. Escanear la plataforma propia con OWASP ZAP. 2. Revisar manualmente los formularios. 3. Verificar que PHP y MariaDB no exponen puertos de red |
 | Resultado esperado | Sin hallazgos críticos ni altos abiertos; PHP y MariaDB sin puertos de red expuestos |
-| Resultado obtenido | |
-| Estado | Pendiente |
-| Evidencia | |
+| Resultado obtenido | OWASP ZAP sin alertas altas ni medias; PHP y MariaDB sin puertos de red expuestos. El límite de inicio de sesión detectado como faltante se corrigió. Limitación: en la ronda sobre las pantallas nuevas no se comprobó que el escaneo activo usara la sesión de cada rol |
+| Estado | Aprobada con limitación |
+| Evidencia | E087–E097, E103, E222, E223; capturas de la instalación independiente |
 
 ### P-05 TLS, cookies y cabeceras
 
@@ -93,9 +93,9 @@ Cada prueba define su resultado esperado antes de ejecutarse. *Resultado obtenid
 | Requisito previo | Acceso definido por el profesor guía (HTTPS con certificado válido o túnel SSH) |
 | Pasos | 1. Intentar acceder por HTTP sin cifrar. 2. Revisar las cookies de sesión en el navegador. 3. Revisar las cabeceras de respuesta |
 | Resultado esperado | Sin HTTP en claro para los usuarios; cookies con Secure, HttpOnly y SameSite; cabeceras de seguridad presentes |
-| Resultado obtenido | |
-| Estado | Pendiente |
-| Evidencia | |
+| Resultado obtenido | HTTP redirige a HTTPS; cookies `Secure`, `HttpOnly` y `SameSite=Strict`; cabeceras presentes. Certificado autofirmado |
+| Estado | Aprobada |
+| Evidencia | E083; capturas de la instalación independiente |
 
 ### P-06 Respaldo y restauración
 
@@ -106,9 +106,9 @@ Cada prueba define su resultado esperado antes de ejecutarse. *Resultado obtenid
 | Requisito previo | Respaldo de la base de datos y de los archivos guardado fuera de la instancia |
 | Pasos | 1. Respaldar la base de datos y los archivos. 2. Restaurarlos en una instancia limpia. 3. Verificar usuarios, desafíos y puntajes |
 | Resultado esperado | La plataforma vuelve al estado documentado del respaldo |
-| Resultado obtenido | |
-| Estado | Pendiente |
-| Evidencia | |
+| Resultado obtenido | Respaldo restaurado en una instancia limpia, con datos íntegros y la plataforma funcionando (17/12/2026) |
+| Estado | Aprobada |
+| Evidencia | E118–E121, E135, E237–E240 |
 
 ### P-07 Revisión del Security Group y de accesos
 
@@ -119,9 +119,9 @@ Cada prueba define su resultado esperado antes de ejecutarse. *Resultado obtenid
 | Requisito previo | Instancia en ejecución |
 | Pasos | 1. Revisar las reglas de entrada en la consola de AWS. 2. Escanear los puertos de la instancia propia desde la IP autorizada |
 | Resultado esperado | Puerto 22 solo desde la IP /32 autorizada; 80 cerrado fuera de la emisión del certificado; 3306 sin regla; ninguna regla con origen 0.0.0.0/0 salvo 443 justificado; el escaneo confirma lo mismo |
-| Resultado obtenido | |
-| Estado | Pendiente |
-| Evidencia | |
+| Resultado obtenido | Una sola regla de entrada (22/TCP desde una IP /32); servicios internos sin exposición |
+| Estado | Aprobada |
+| Evidencia | E057, E058, E082; capturas de la instalación independiente |
 
 ### P-08 Carga con JMeter
 
@@ -132,9 +132,9 @@ Cada prueba define su resultado esperado antes de ejecutarse. *Resultado obtenid
 | Requisito previo | Autorización del profesor guía; Apache JMeter 5.6 o superior en un equipo autorizado |
 | Pasos | 1. Configurar 50 usuarios virtuales simultáneos durante 10 minutos que naveguen, descarguen material y envíen banderas. 2. Ejecutar contra la instancia propia. 3. Medir CPU, memoria y tiempos de respuesta |
 | Resultado esperado | Tasa de error menor al 1 %, percentil 95 menor a 2 segundos y CPU bajo el 80 % |
-| Resultado obtenido | |
-| Estado | Pendiente |
-| Evidencia | |
+| Resultado obtenido | No se ejecutó por falta de autorización. No se afirma capacidad para 50 usuarios simultáneos |
+| Estado | No ejecutada |
+| Evidencia | — |
 
 ### P-09 Registro con ventana, CAPTCHA y aprobación
 
@@ -145,9 +145,9 @@ Cada prueba define su resultado esperado antes de ejecutarse. *Resultado obtenid
 | Requisito previo | Configuración de la ventana de registro; claves de reCAPTCHA |
 | Pasos | 1. Solicitar registro con la ventana cerrada. 2. Solicitar con la ventana abierta y sin CAPTCHA válido. 3. Solicitar con la ventana abierta y CAPTCHA válido. 4. Iniciar sesión con la cuenta todavía no aprobada. 5. Aprobarla como administrador e iniciar sesión de nuevo |
 | Resultado esperado | Rechazo en los pasos 1 y 2; en el paso 3 la solicitud queda pendiente; en el paso 4 no hay acceso; en el paso 5 sí hay acceso |
-| Resultado obtenido | |
-| Estado | Pendiente |
-| Evidencia | |
+| Resultado obtenido | Ventana de registro, solicitud pendiente y aprobación conformes. El CAPTCHA se descartó el 15/12/2026: cada cuenta la aprueba un administrador |
+| Estado | Aprobada sin CAPTCHA |
+| Evidencia | E084, E085, E104–E106, E117, E232, E233 |
 
 ## 5. Pruebas de seguridad del entorno (PS)
 
@@ -161,9 +161,9 @@ Se ejecutan en cada entorno de desarrollo (Kali y XAMPP). Los comandos funcionan
 | Requisito previo | `privado/config.php` creado a partir de `config.example.php` |
 | Pasos | En la carpeta del proyecto, ejecutar `git status` |
 | Resultado esperado | "nothing to commit, working tree clean"; `privado/config.php` no aparece |
-| Resultado obtenido | |
-| Estado | Pendiente |
-| Evidencia | |
+| Resultado obtenido | `config.php` no aparece en `git status` en Kali ni en XAMPP |
+| Estado | Aprobada |
+| Evidencia | E018 y capturas del equipo |
 
 ### PS-02 Carpeta privada inaccesible desde el navegador
 
@@ -173,9 +173,9 @@ Se ejecutan en cada entorno de desarrollo (Kali y XAMPP). Los comandos funcionan
 | Requisito previo | Sitio `ctf.localhost` configurado |
 | Pasos | Ejecutar `curl -I http://ctf.localhost/privado/config.example.php` |
 | Resultado esperado | `HTTP/1.1 404 Not Found` |
-| Resultado obtenido | |
-| Estado | Pendiente |
-| Evidencia | |
+| Resultado obtenido | 404 Not Found en Kali y en XAMPP |
+| Estado | Aprobada |
+| Evidencia | E030 y capturas del equipo |
 
 ### PS-03 Versión del servidor oculta
 
@@ -185,9 +185,9 @@ Se ejecutan en cada entorno de desarrollo (Kali y XAMPP). Los comandos funcionan
 | Requisito previo | `ServerTokens Prod` y `ServerSignature Off` configurados |
 | Pasos | Ejecutar `curl -I http://ctf.localhost/` |
 | Resultado esperado | Cabecera `Server: Apache`, sin número de versión; cabeceras `X-Content-Type-Options`, `X-Frame-Options` y `Referrer-Policy` presentes |
-| Resultado obtenido | |
-| Estado | Pendiente |
-| Evidencia | |
+| Resultado obtenido | `Server: Apache` sin versión y cabeceras presentes, en Kali y en XAMPP |
+| Estado | Aprobada |
+| Evidencia | E031 y capturas del equipo |
 
 ### PS-04 Mínimo privilegio del usuario de base de datos
 
@@ -235,4 +235,10 @@ Entorno: EC2 t3.small, Ubuntu 24.04 LTS, Apache 2.4.58, PHP 8.3.6-FPM, MariaDB 1
 | P-08 Carga (JMeter) | No probada | Requiere autorización del profesor guía | — |
 | P-09 Registro y aprobación | Parcial | Cuenta pendiente rechazada con mensaje genérico; ventana cerrada rechazada; ventana abierta y cerrada desde `configuracion` sin incidentes. CAPTCHA no probado (sin claves) | E084, E085, E104–E106, E117 |
 
-Hallazgos abiertos para S11: login sin límite de intentos; denegaciones sin registro en `eventos`; reenvíos duplicados en desafíos resueltos; análisis aceptado sin desafío resuelto.
+Hallazgos abiertos al 12/12, corregidos después (ver el cierre): login sin límite de intentos; denegaciones sin registro en `eventos`; reenvíos duplicados en desafíos resueltos; análisis aceptado sin desafío resuelto.
+
+### Cierre (14 al 22/12/2026)
+
+Los hallazgos del 12/12 se corrigieron mediante Pull Request revisados: límite de intentos de inicio de sesión y registro de accesos denegados (#27), sin reenvíos en desafíos resueltos y análisis solo con el desafío resuelto (#28), y un registro rechazado ya no se puede desbloquear (#35). El 17/12 se probó el README en una instancia limpia. Entre el 21 y el 22/12 una integrante que no lo redactó instaló la plataforma por su cuenta siguiéndolo y repitió pruebas en ella.
+
+El estado final de cada prueba está en las tablas de las secciones 4 y 5. Quedan como límites declarados: P-08 no ejecutada, por lo que no se cumple por completo el primer criterio de la sección 7; P-04 con la limitación indicada, y el certificado autofirmado.

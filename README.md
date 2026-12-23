@@ -4,7 +4,7 @@ Plataforma web tipo Capture the Flag (CTF) de nivel medio para practicar anális
 
 Tecnologías: PHP 8.3 (PHP-FPM), MariaDB, Apache, HTML, CSS y JavaScript.
 
-> **Aviso.** Este repositorio contiene el material de los desafíos y los scripts que lo generan. Con ellos se pueden deducir las respuestas, por lo que debe mantenerse **privado** y compartirse solo con docentes y evaluadores. Las banderas **no** están en claro en el repositorio: la base de datos guarda solo su HMAC y se cargan después de instalar (sección 8). Las soluciones docentes tampoco están aquí: se cargan desde el panel de administración.
+> **Aviso.** Este repositorio está destinado a docentes y evaluadores y se publica solo durante el periodo de evaluación. Contiene el material de los desafíos y los scripts que lo generan, con los que se pueden deducir las respuestas: quien quiera usar la plataforma para evaluar estudiantes debe cambiar antes el material y las banderas. Las banderas **no** están en claro en el repositorio: la base de datos guarda solo su HMAC y se cargan después de instalar (sección 8). Las soluciones docentes tampoco están aquí: se cargan desde el panel de administración.
 
 ## 1. Qué hace la plataforma
 
@@ -36,14 +36,28 @@ En `mysql_secure_installation` las preguntas aparecen en este orden: primero si 
 
 ## 4. Obtener el código
 
-El repositorio es privado: clone con una cuenta de GitHub que tenga acceso (colaborador).
+Mientras el repositorio es público, se clona sin cuenta ni contraseña:
 
 ```bash
 sudo mkdir -p /var/www/ctf-ipss && sudo chown $USER:$USER /var/www/ctf-ipss
 git clone https://github.com/aacid87/ctf-ipss.git /var/www/ctf-ipss
 ```
 
-Al pedir credenciales, use su usuario de GitHub como usuario y un token como contraseña. Lo recomendable es un token *fine-grained* de solo lectura (en GitHub: Settings > Developer settings > Personal access tokens > Fine-grained tokens), con permiso `Contents: Read-only` solo sobre este repositorio y una vigencia corta (por ejemplo, 1 día). **Revoque el token apenas termine el clonado.** Alternativa: clonar por SSH si tiene una llave configurada.
+Si GitHub pide usuario y contraseña, el repositorio está privado. En ese caso use una llave de despliegue de solo lectura. En el servidor:
+
+```bash
+ssh-keygen -t ed25519 -f ~/.ssh/ctf_deploy -N ""
+cat ~/.ssh/ctf_deploy.pub
+```
+
+El dueño del repositorio agrega esa clave **pública** en *Settings > Deploy keys*, sin marcar *Allow write access*. Después:
+
+```bash
+GIT_SSH_COMMAND="ssh -i ~/.ssh/ctf_deploy -o IdentitiesOnly=yes" git clone git@github.com:aacid87/ctf-ipss.git /var/www/ctf-ipss
+git -C /var/www/ctf-ipss config core.sshCommand "ssh -i ~/.ssh/ctf_deploy -o IdentitiesOnly=yes"
+```
+
+Cuando ya no se necesite, el dueño elimina la llave.
 
 ## 5. Base de datos
 
@@ -239,12 +253,12 @@ sudo -u www-data php /var/www/ctf-ipss/privado/cli/cargar_bandera.php
 ```
 
 - `crear_admin.php` pide nickname y clave (mínimo 12 caracteres) por consola.
-- `cargar_bandera.php` pide el código del desafío (por ejemplo `D-01`) y la bandera, que se escribe oculta. Repítalo para D-01 a D-08. Se guarda solo el HMAC. Las 8 banderas se entregan por canal aparte.
+- `cargar_bandera.php` pide el código del desafío (por ejemplo `D-01`) y la bandera, que se escribe oculta. Repítalo para D-01 a D-08. Se guarda solo el HMAC. Las 8 banderas se entregan en el paquete privado del proyecto, fuera del repositorio.
 
 ## 9. Puesta en marcha
 
 1. Inicie sesión como administrador.
-2. En **Desafíos (admin)** publique los desafíos (nacen ocultos) y cargue la solución de cada uno. Las soluciones se entregan por canal aparte.
+2. En **Desafíos (admin)** publique los desafíos (nacen ocultos) y cargue la solución de cada uno. Las soluciones se entregan en el mismo paquete privado.
 3. Los participantes usan «Solicitar registro»; el administrador aprueba las solicitudes en **Solicitudes**. Para crear un docente, apruebe la cuenta y cambie su rol en **Usuarios**.
 4. Cuando termine de inscribir cuentas, cierre el registro:
 

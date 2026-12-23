@@ -18,7 +18,7 @@
 2. `git pull`
 3. `git switch -c nombre-de-la-rama`
 4. Hacer los cambios
-5. `git add .`
+5. `git add archivo1 archivo2` (cada archivo por su nombre; nunca `git add .`)
 6. `git commit -m "mensaje claro"`
 7. `git push -u origin nombre-de-la-rama`
 8. Abrir Pull Request en GitHub y asignar revisor.
